@@ -22,7 +22,7 @@ const templates: Template[] = [
     id: "salon",
     name: "The Luxury Salon",
     description: "An elegant design for salons, spas, and modern wellness centers.",
-    image: "/templates/salon-full.jpg",
+    image: "/templates/salon-full.webp",
     tag: "Beauty",
     sections: ["Hero", "Service Menu", "Team", "Gallery", "Testimonials", "Footer"],
   },
@@ -30,7 +30,7 @@ const templates: Template[] = [
     id: "bakery",
     name: "The Artisan Bakery",
     description: "A warm and inviting design for artisan bakeries, cafés, and pastry shops.",
-    image: "/templates/bakery-full.jpg",
+    image: "/templates/bakery-full.webp",
     tag: "Food",
     sections: ["Hero", "Chef Bio", "Product Menu", "Reviews", "Hours"],
   },
@@ -38,7 +38,7 @@ const templates: Template[] = [
     id: "education",
     name: "Elite Coaching",
     description: "A premium animated design for coaching centers, tutors, and online learning platforms.",
-    image: "/templates/educate.jpg",
+    image: "/templates/educate.webp",
     tag: "Education",
     sections: ["EducationHero", "CourseList", "TutorProfiles", "StudentTestimonials"],
   },
@@ -46,7 +46,7 @@ const templates: Template[] = [
     id: "restaurant",
     name: "Fine Dining",
     description: "An elegant and immersive design for fine dining restaurants and culinary experiences.",
-    image: "/templates/dining.jpg",
+    image: "/templates/dining.webp",
     tag: "Food",
     sections: ["Immersive Hero", "Specials", "Menu", "Gallery", "Reservations", "VIP"],
   },
@@ -54,7 +54,7 @@ const templates: Template[] = [
     id: "gym",
     name: "The Powerhouse Gym",
     description: "A bold, high-energy design for gyms, fitness centers, and personal trainers.",
-    image: "/templates/gym.jpg",
+    image: "/templates/gym.webp",
     tag: "Fitness",
     sections: ["Hero", "Schedule", "Memberships", "Trainers", "Gallery", "Stories"],
   },
@@ -62,7 +62,7 @@ const templates: Template[] = [
     id: "realestate",
     name: "Luxury Real Estate",
     description: "A cinematic and modern design for luxury real estate agencies and property listings.",
-    image: "/templates/realestate.jpg",
+    image: "/templates/realestate.webp",
     tag: "Real Estate",
     sections: ["Hero", "Explorer", "Listings", "Neighborhoods", "Stats", "Agent Spotlight"],
   },
@@ -305,19 +305,6 @@ function SpotlightCard({ template, index, onSelect }: { template: Template; inde
     return gradients[id as keyof typeof gradients] || 'from-primary/30 to-accent/30';
   };
 
-  // Get crop amount for each template to hide unwanted header areas
-  const getCropAmount = (id: string) => {
-    const cropAmounts = {
-      education: 0, // Education needs heavy crop for grey header
-      salon: 0,     // Salon needs light crop  
-      restaurant: 0, // Restaurant needs medium crop
-      gym: 0,       // Gym needs medium crop
-      bakery: 0,     // Bakery looks good as-is
-      realestate: 0, // Real estate looks good as-is
-    };
-    return cropAmounts[id as keyof typeof cropAmounts]; // Default medium crop
-  };
-
   return (
     <button
       ref={cardRef}
@@ -351,13 +338,13 @@ function SpotlightCard({ template, index, onSelect }: { template: Template; inde
         <div className="absolute inset-x-0 top-0 h-[1px] bg-white/10 z-30 pointer-events-none" />
 
         {template.image ? (
-          <div
-            className="absolute left-0 right-0 w-full bg-cover bg-top transition-all duration-[6000ms] ease-linear group-hover:bg-bottom"
-            style={{
-              backgroundImage: `url(${template.image})`,
-              top: `-${getCropAmount(template.id)}px`,
-              height: `calc(100% + ${getCropAmount(template.id)}px)`
-            }}
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={template.image}
+            alt={`${template.name} template preview`}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover object-top transition-[object-position] duration-[6000ms] ease-linear group-hover:object-bottom"
           />
         ) : (
           <div className={cn(
