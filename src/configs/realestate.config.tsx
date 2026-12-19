@@ -89,7 +89,7 @@ export const realestateConfig: Config<Props> = {
       defaultProps: {
         "title": "Prime Locations",
         "items": [
-          { "name": "Hollywood Hills", "description": "Iconic views and architectural masterpieces.", "imageUrl": "https://images.unsplash.com/photo-1518596637130-9b6267f516a2?auto=format&fit=crop&w=1400&q=85" },
+          { "name": "Hollywood Hills", "description": "Iconic views and architectural masterpieces.", "imageUrl": "https://images.unsplash.com/photo-1631645033513-15144f920557?auto=format&fit=crop&w=1400&q=85" },
           { "name": "Bel Air", "description": "Privacy and prestige in the heart of LA.", "imageUrl": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1400&q=85" }
         ]
       },

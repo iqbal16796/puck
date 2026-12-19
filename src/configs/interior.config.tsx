@@ -38,7 +38,7 @@ export const interiorConfig: Config<Props> = {
           getItemSummary: (item) => item.name || "Project",
         },
       },
-      defaultProps: {"title": "Quietly expressive spaces.", "projects": [{"name": "Casa Noma", "category": "Residential", "imageUrl": "https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&w=1400&q=85"}, {"name": "Form House", "category": "Hospitality", "imageUrl": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1400&q=85"}, {"name": "Oak / Light", "category": "Residential", "imageUrl": "https://images.unsplash.com/photo-1600566753051-0c2d6d2a5c8f?auto=format&fit=crop&w=1400&q=85"}]},
+      defaultProps: {"title": "Quietly expressive spaces.", "projects": [{"name": "Casa Noma", "category": "Residential", "imageUrl": "https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&w=1400&q=85"}, {"name": "Form House", "category": "Hospitality", "imageUrl": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1400&q=85"}, {"name": "Oak / Light", "category": "Residential", "imageUrl": "https://images.unsplash.com/photo-1772797583328-f83bc3f94f80?auto=format&fit=crop&w=1400&q=85"}]},
       render: ({ puck, ...props }) => <InteriorProjects {...props} />,
     },
     InteriorMaterials: {
@@ -59,6 +59,8 @@ export const interiorConfig: Config<Props> = {
         items: [
           { name: "Travertine", detail: "Sourced from Italy", imageUrl: "https://images.unsplash.com/photo-1600607688066-890987f18a86?auto=format&fit=crop&w=1000&q=85" },
           { name: "Aged Brass", detail: "Living finish", imageUrl: "https://images.unsplash.com/photo-1600566752355-35792bedcfea?auto=format&fit=crop&w=1000&q=85" },
+          { name: "Smoked Oak", detail: "Quarter-sawn timber", imageUrl: "https://images.unsplash.com/photo-1772797583328-f83bc3f94f80?auto=format&fit=crop&w=1000&q=85" },
+          { name: "Hand-Troweled Lime", detail: "Mineral plaster", imageUrl: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=85" },
         ]
       },
       render: ({ puck, ...props }) => <InteriorMaterials {...props} />,
@@ -80,7 +82,8 @@ export const interiorConfig: Config<Props> = {
         steps: [
           { name: "Concept", description: "Establishing the narrative and spatial flow." },
           { name: "Curation", description: "Sourcing unique vintage and contemporary pieces." },
-          { name: "Execution", description: "Rigorous oversight of architectural details." }
+          { name: "Execution", description: "Rigorous oversight of architectural details." },
+          { name: "Styling", description: "Final art placement, lighting, and lived-in warmth." }
         ]
       },
       render: ({ puck, ...props }) => <InteriorProcess {...props} />,

@@ -15,7 +15,7 @@ export function InteriorProjects({
 
   return (
     <>
-      <section id="projects" className="bg-white px-6 py-28 lg:px-10">
+      <section id="projects" className="bg-white text-slate-950 px-6 py-28 lg:px-10">
         <div className="mx-auto max-w-7xl">
           <Reveal>
             <Pill>Selected work</Pill>

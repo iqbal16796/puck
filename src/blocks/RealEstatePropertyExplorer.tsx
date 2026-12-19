@@ -24,7 +24,7 @@ export function RealEstatePropertyExplorer({
 
   return (
     <>
-      <section className="bg-[#f5f2eb] px-6 py-28 lg:px-10">
+      <section className="bg-[#f5f2eb] text-slate-950 px-6 py-28 lg:px-10">
         <div className="mx-auto max-w-7xl">
           <Reveal>
             <Pill>{eyebrow}</Pill>

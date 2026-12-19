@@ -69,9 +69,10 @@ export const WellnessConsultation = ({ title, description, buttonText = "Book Co
             <div className="mb-6 inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#F7F4F0]">
               <CalendarHeart size={32} className="text-[#D37B63]" />
             </div>
-            <KineticHeadline 
+            <KineticHeadline
               text={title}
-              className="text-3xl md:text-4xl font-serif text-[#4A4238] mb-6 leading-tight !text-left !justify-start [&>span>span>span]:!text-[#4A4238] [&>span>span>span]:!drop-shadow-none"
+              tone="dark"
+              className="text-3xl md:text-4xl font-serif text-[#4A4238] mb-6 leading-tight !text-left !justify-start"
             />
             <RevealText delay={0.2} className="text-[#756a5c] text-lg leading-relaxed mb-8">
               {description}

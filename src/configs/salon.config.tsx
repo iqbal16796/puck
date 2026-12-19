@@ -134,7 +134,7 @@ export const salonConfig: Config<Props> = {
             bio: "15 years crafting signature looks for discerning clients.",
           },
           {
-            imageUrl: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=800&auto=format&fit=crop",
+            imageUrl: "https://images.unsplash.com/photo-1771594836586-837aa05be563?auto=format&fit=crop&w=1000&q=85",
             name: "Marcus Lee",
             role: "Color Specialist",
             bio: "Master of balayage and dimensional color techniques.",

@@ -18,7 +18,7 @@ export function RealEstateAgentSpotlight({
 
   return (
     <>
-      <section id="contact" className="bg-white px-6 py-28 lg:px-10">
+      <section id="contact" className="bg-white text-slate-950 px-6 py-28 lg:px-10">
         <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[.7fr_1fr]">
           <Reveal>
             <div className="aspect-[4/5] overflow-hidden rounded-[2.5rem] bg-slate-100">

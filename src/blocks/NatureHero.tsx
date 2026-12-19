@@ -34,9 +34,10 @@ export const NatureHero = ({
             <p className="eyebrow text-[#849271] mb-6">
               {subheadline}
             </p>
-            <KineticHeadline 
-              text={headline} 
-              className="text-5xl md:text-6xl lg:text-7xl font-serif text-[#4A4238] leading-tight mb-8 !text-left !justify-start [&>span>span>span]:!text-[#4A4238] [&>span>span>span]:!drop-shadow-none"
+            <KineticHeadline
+              text={headline}
+              tone="dark"
+              className="text-5xl md:text-6xl lg:text-7xl font-serif text-[#4A4238] leading-tight mb-8 !text-left !justify-start"
             />
             <MagneticButton as="a" href="#consultation" className="!bg-[#849271] !text-white !shadow-none hover:!bg-[#6f7c5e]">
               {buttonText}

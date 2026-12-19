@@ -49,12 +49,12 @@ export const craftConfig: Config<Props> = {
       defaultProps: {
         title: "Latest Kiln Opening",
         items: [
-          { title: "Speckled Mug", imageUrl: "https://images.unsplash.com/photo-1614294149010-950b698f72c0?q=80&w=2070&auto=format&fit=crop" },
+          { title: "Speckled Mug", imageUrl: "https://images.unsplash.com/photo-1590422749897-47036da0b0ff?auto=format&fit=crop&w=1400&q=85" },
           { title: "Serving Bowl", imageUrl: "https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?q=80&w=2070&auto=format&fit=crop" },
           { title: "Pour Over Set", imageUrl: "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?q=80&w=2070&auto=format&fit=crop" },
-          { title: "Vase No. 4", imageUrl: "https://images.unsplash.com/photo-1580237072617-771c3ecc4a24?q=80&w=2069&auto=format&fit=crop" },
-          { title: "Espresso Cups", imageUrl: "https://images.unsplash.com/photo-1525992923594-541eeab57008?q=80&w=2070&auto=format&fit=crop" },
-          { title: "Matcha Bowl", imageUrl: "https://images.unsplash.com/photo-1606364020108-a40dff75133d?q=80&w=2070&auto=format&fit=crop" }
+          { title: "Vase No. 4", imageUrl: "https://images.unsplash.com/photo-1631125915902-d8abe9225ff2?auto=format&fit=crop&w=1400&q=85" },
+          { title: "Espresso Cups", imageUrl: "https://images.unsplash.com/photo-1590422886897-7dd50e58577e?auto=format&fit=crop&w=1400&q=85" },
+          { title: "Matcha Bowl", imageUrl: "https://images.unsplash.com/photo-1759933164283-ab161f34bd02?auto=format&fit=crop&w=1400&q=85" }
         ]
       },
       render: ({ puck, ...props }) => <ArtisanGallery {...props} />
@@ -97,10 +97,10 @@ export const craftConfig: Config<Props> = {
       defaultProps: {
         title: "Studio Moments",
         images: [
-          { url: "https://images.unsplash.com/photo-1565191142273-05b1c6762c2e?q=80&w=1964&auto=format&fit=crop", caption: "Early morning wheel throwing" },
-          { url: "https://images.unsplash.com/photo-1620220671607-bb53dc8ec9e5?q=80&w=2070&auto=format&fit=crop", caption: "Mixing our ash glazes" },
+          { url: "https://images.unsplash.com/photo-1595351298020-038700609878?auto=format&fit=crop&w=1400&q=85", caption: "Early morning wheel throwing" },
+          { url: "https://images.unsplash.com/photo-1590605095243-072811dbe64c?auto=format&fit=crop&w=1400&q=85", caption: "Mixing our ash glazes" },
           { url: "https://images.unsplash.com/photo-1506806732259-39c2d0268443?q=80&w=2072&auto=format&fit=crop", caption: "Loading the gas kiln" },
-          { url: "https://images.unsplash.com/photo-1581452934812-78d1f7027cde?q=80&w=2070&auto=format&fit=crop", caption: "Finished speckled mug" }
+          { url: "https://images.unsplash.com/photo-1597696929736-6d13bed8e6a8?auto=format&fit=crop&w=1400&q=85", caption: "Finished ceramic vases" }
         ]
       },
       render: ({ puck, ...props }) => <PolaroidGallery {...props} />
@@ -149,7 +149,7 @@ export const defaultData = {
     { type: "PolaroidGallery", props: { id: "PolaroidGallery-1" } },
     { type: "CraftStats", props: { id: "CraftStats-1" } },
     { type: "CustomOrderForm", props: { id: "CustomOrderForm-1" } },
-    { type: "MegaFooter", props: { id: "MegaFooter-1" } },
+    { type: "MegaFooter", props: { id: "MegaFooter-1", brandName: "Elias & Co." } },
     { type: "FloatingWhatsApp", props: { id: "FloatingWhatsApp-1" } }
   ],
   root: {}

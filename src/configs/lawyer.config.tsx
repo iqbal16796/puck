@@ -30,7 +30,7 @@ export const lawyerConfig: Config<Props> = {
         headline: "Excellence in Corporate Law",
         subheadline: "Providing strategic legal counsel and aggressive representation for businesses worldwide.",
         buttonText: "Schedule Consultation",
-        imageUrl: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?q=80&w=2112&auto=format&fit=crop",
+        imageUrl: "https://images.unsplash.com/photo-1636652966850-5ac4d02370e9?auto=format&fit=crop&w=1400&q=85",
       },
       render: ({ puck, ...props }) => <AuthorityHero {...props} />
     },

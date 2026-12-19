@@ -58,8 +58,8 @@ export const portfolioConfig: Config<Props> = {
       },
       defaultProps: {
         projects: [
-          { title: "Neo Tokyo", category: "Branding", imageUrl: "https://images.unsplash.com/photo-1542051812871-757500820028?q=80&w=1974&auto=format&fit=crop", size: "large" },
-          { title: "Aura Skincare", category: "Packaging", imageUrl: "https://images.unsplash.com/photo-1615397323605-4e78ea90e8fa?q=80&w=1974&auto=format&fit=crop", size: "medium" },
+          { title: "Neo Tokyo", category: "Branding", imageUrl: "https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=1400&q=85", size: "large" },
+          { title: "Aura Skincare", category: "Packaging", imageUrl: "https://images.unsplash.com/photo-1638303322580-5e6aacd59c0d?auto=format&fit=crop&w=1400&q=85", size: "medium" },
           { title: "Vogue Editorial", category: "Photography", imageUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=1964&auto=format&fit=crop", size: "small" },
           { title: "Lunar Architecture", category: "Concept Art", imageUrl: "https://images.unsplash.com/photo-1487017159836-4e23ece2e4cf?q=80&w=2071&auto=format&fit=crop", size: "medium" },
           { title: "Oasis App", category: "UI/UX", imageUrl: "https://images.unsplash.com/photo-1618761714954-0b8cd0026356?q=80&w=2070&auto=format&fit=crop", size: "large" },
@@ -125,7 +125,7 @@ export const portfolioConfig: Config<Props> = {
       defaultProps: {
         title: "Trusted By",
         logos: [
-          { name: "Acme Corp", url: "https://upload.wikimedia.org/wikipedia/commons/a/ab/Apple-logo.png" },
+          { name: "Acme Corp", url: "" },
           { name: "Globex", url: "https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg" },
           { name: "Soylent", url: "https://upload.wikimedia.org/wikipedia/commons/b/b2/Y_Combinator_logo.svg" },
           { name: "Initech", url: "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg" },

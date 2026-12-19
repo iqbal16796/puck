@@ -115,10 +115,12 @@ export function KineticHeadline({
   text,
   className = "",
   delay = 0.2,
+  tone = "cream",
 }: {
   text: string;
   className?: string;
   delay?: number;
+  tone?: "cream" | "dark";
 }) {
   const reduce = useReducedMotion();
   const container: Variants = {
@@ -159,7 +161,9 @@ export function KineticHeadline({
             <motion.span
               key={`${w}-${l}`}
               variants={child}
-              className="inline-block origin-bottom text-gradient-cream drop-shadow-2xl"
+              className={`inline-block origin-bottom ${
+                tone === "dark" ? "text-[#4A4238]" : "text-gradient-cream drop-shadow-2xl"
+              }`}
             >
               {letter}
             </motion.span>

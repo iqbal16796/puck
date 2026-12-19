@@ -24,7 +24,7 @@ export const photographyConfig: Config<Props> = {
         title: { type: "text" },
         imageUrl: { type: "custom", render: ImageUploadField },
       },
-      defaultProps: {"title": "Lumina Studio", "imageUrl": "https://images.unsplash.com/photo-1551300974-e35b7e9b068c?auto=format&fit=crop&w=1600&q=85"},
+      defaultProps: {"title": "Lumina Studio", "imageUrl": "https://images.unsplash.com/photo-1710023209229-ec9877bbb95b?auto=format&fit=crop&w=1400&q=85"},
       render: ({ puck, ...props }) => <PhotographyHero {...props} />,
     },
     PhotographyClientMarquee: {
@@ -59,7 +59,7 @@ export const photographyConfig: Config<Props> = {
           getItemSummary: (item) => item.title || "Image",
         },
       },
-      defaultProps: {"images": [{"title": "Editorial 01", "imageUrl": "https://images.unsplash.com/photo-1512413914488-842247fb72a3?auto=format&fit=crop&w=1000&q=85"}, {"title": "Portraiture", "imageUrl": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=1000&q=85"}, {"title": "Fashion Week", "imageUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=85"}, {"title": "Still Life", "imageUrl": "https://images.unsplash.com/photo-1505691724218-bb969ce73822?auto=format&fit=crop&w=1000&q=85"}, {"title": "Movement", "imageUrl": "https://images.unsplash.com/photo-1517436073-3b1b1178a946?auto=format&fit=crop&w=1000&q=85"}, {"title": "Architecture", "imageUrl": "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1000&q=85"}]},
+      defaultProps: {"images": [{"title": "Editorial 01", "imageUrl": "https://images.unsplash.com/photo-1645561305502-63a9ba09ab09?auto=format&fit=crop&w=1400&q=85"}, {"title": "Portraiture", "imageUrl": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=1000&q=85"}, {"title": "Fashion Week", "imageUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=85"}, {"title": "Still Life", "imageUrl": "https://images.unsplash.com/photo-1638303322580-5e6aacd59c0d?auto=format&fit=crop&w=1400&q=85"}, {"title": "Movement", "imageUrl": "https://images.unsplash.com/photo-1529229504105-4ea795dcbf59?auto=format&fit=crop&w=1400&q=85"}, {"title": "Architecture", "imageUrl": "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1000&q=85"}]},
       render: ({ puck, ...props }) => <PhotographyGallery {...props} />,
     },
     PhotographyStatement: {

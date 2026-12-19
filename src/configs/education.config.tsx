@@ -267,7 +267,7 @@ export const educationConfig: Config<Props> = {
             name: "Maria Rodriguez",
             subject: "Languages & Lit",
             bio: "Award-winning author and polyglot dedicated to expanding students' cultural horizons.",
-            image: "https://images.unsplash.com/photo-1580820267682-426da823ed65?q=80&w=2070&auto=format&fit=crop",
+            image: "https://images.unsplash.com/photo-1758685847747-597ce085906e?auto=format&fit=crop&w=1400&q=85",
           },
           {
             name: "James Wilson",

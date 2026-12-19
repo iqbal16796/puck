@@ -30,7 +30,7 @@ export const ayurvedicConfig: Config<Props> = {
         headline: "Balance Your Mind, Body & Spirit",
         subheadline: "Ancient Wisdom for Modern Life",
         buttonText: "Begin Your Journey",
-        imageUrl: "https://images.unsplash.com/photo-1552698059-e9bd9d5543c7?q=80&w=1964&auto=format&fit=crop",
+        imageUrl: "https://images.unsplash.com/photo-1545840716-c82e9eec6930?auto=format&fit=crop&w=1400&q=85",
       },
       render: ({ puck, ...props }) => <NatureHero {...props} />
     },
@@ -94,9 +94,9 @@ export const ayurvedicConfig: Config<Props> = {
       defaultProps: {
         title: "Apothecary",
         herbs: [
-          { name: "Ashwagandha", benefits: "Stress Relief • Vitality", imageUrl: "https://images.unsplash.com/photo-1611078810237-646df87071ce?q=80&w=1974&auto=format&fit=crop" },
-          { name: "Turmeric", benefits: "Anti-inflammatory • Immunity", imageUrl: "https://images.unsplash.com/photo-1615485925600-97237c4fc1ec?q=80&w=2070&auto=format&fit=crop" },
-          { name: "Triphala", benefits: "Digestion • Detoxification", imageUrl: "https://images.unsplash.com/photo-1596547609652-9fc5d8d428ce?q=80&w=2072&auto=format&fit=crop" }
+          { name: "Ashwagandha", benefits: "Stress Relief • Vitality", imageUrl: "https://images.unsplash.com/photo-1615485500834-bc10199bc727?auto=format&fit=crop&w=1400&q=85" },
+          { name: "Turmeric", benefits: "Anti-inflammatory • Immunity", imageUrl: "https://images.unsplash.com/photo-1768729340164-7d83fe18384d?auto=format&fit=crop&w=1400&q=85" },
+          { name: "Triphala", benefits: "Digestion • Detoxification", imageUrl: "https://images.unsplash.com/photo-1783248143998-49fc65e5657b?auto=format&fit=crop&w=1400&q=85" }
         ]
       },
       render: ({ puck, ...props }) => <HerbGlossary {...props} />
@@ -153,7 +153,7 @@ export const defaultData = {
     { type: "HerbGlossary", props: { id: "HerbGlossary-1" } },
     { type: "VideoTestimonial", props: { id: "VideoTestimonial-1" } },
     { type: "WellnessConsultation", props: { id: "WellnessConsultation-1" } },
-    { type: "MegaFooter", props: { id: "MegaFooter-1" } },
+    { type: "MegaFooter", props: { id: "MegaFooter-1", brandName: "Prana Ayurveda" } },
     { type: "FloatingWhatsApp", props: { id: "FloatingWhatsApp-1" } }
   ],
   root: {}

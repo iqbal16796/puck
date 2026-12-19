@@ -75,7 +75,7 @@ export const LookbookCarousel = ({ title, images = [] }: LookbookCarouselProps) 
               whileInView={{ opacity: 1, filter: "blur(0px)" }}
               viewport={{ once: true, margin: "-100px" }}
               transition={{ duration: 1, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className={`group relative min-w-[70vw] md:min-w-[40vw] lg:min-w-[30vw] aspect-[3/4] shrink-0 overflow-hidden ${idx > 0 ? "border-l border-black/10" : ""}`}
+              className={`group relative w-[75vw] sm:w-[46vw] md:w-[32vw] max-w-[400px] aspect-[3/4] shrink-0 overflow-hidden ${idx > 0 ? "border-l border-black/10" : ""}`}
             >
               <span className="absolute top-5 left-5 z-10 text-[11px] tracking-[0.2em] text-white/90 mix-blend-difference">
                 {String(idx + 1).padStart(2, "0")}

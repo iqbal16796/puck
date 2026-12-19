@@ -66,7 +66,7 @@ export const clothingConfig: Config<Props> = {
         products: [
           { name: "Oversized Wool Coat", price: "$345", primaryImage: "https://images.unsplash.com/photo-1539533113208-f6df8cc8b543?q=80&w=1974&auto=format&fit=crop", secondaryImage: "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?q=80&w=1974&auto=format&fit=crop" },
           { name: "Silk Slip Dress", price: "$195", primaryImage: "https://images.unsplash.com/photo-1495385794356-15371f348c31?q=80&w=1961&auto=format&fit=crop", secondaryImage: "https://images.unsplash.com/photo-1495385626998-61bf000bf272?q=80&w=1964&auto=format&fit=crop" },
-          { name: "Cashmere Turtleneck", price: "$225", primaryImage: "https://images.unsplash.com/photo-1434389678232-0690cb2243d5?q=80&w=1964&auto=format&fit=crop", secondaryImage: "https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=2070&auto=format&fit=crop" },
+          { name: "Cashmere Turtleneck", price: "$225", primaryImage: "https://images.unsplash.com/photo-1574201635302-388dd92a4c3f?auto=format&fit=crop&w=1400&q=85", secondaryImage: "https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=2070&auto=format&fit=crop" },
           { name: "Tailored Trousers", price: "$180", primaryImage: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?q=80&w=2080&auto=format&fit=crop", secondaryImage: "https://images.unsplash.com/photo-1594938328870-9ee23cac59ce?q=80&w=2080&auto=format&fit=crop" }
         ]
       },
@@ -108,7 +108,7 @@ export const clothingConfig: Config<Props> = {
         title: "Editorial",
         images: [
           { url: "https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?q=80&w=2070&auto=format&fit=crop", alt: "Editorial 1" },
-          { url: "https://images.unsplash.com/photo-1509631179647-0c1157121287?q=80&w=2070&auto=format&fit=crop", alt: "Editorial 2" },
+          { url: "https://images.unsplash.com/photo-1645561305502-63a9ba09ab09?auto=format&fit=crop&w=1400&q=85", alt: "Editorial 2" },
           { url: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=2070&auto=format&fit=crop", alt: "Editorial 3" }
         ]
       },

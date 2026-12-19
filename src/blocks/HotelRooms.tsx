@@ -15,7 +15,7 @@ export function HotelRooms({
 
   return (
     <>
-      <section id="rooms" className="bg-[#f0ede7] px-6 py-28 lg:px-10">
+      <section id="rooms" className="bg-[#f0ede7] text-slate-950 px-6 py-28 lg:px-10">
         <div className="mx-auto max-w-7xl">
           <Reveal>
             <Pill>Rooms &amp; suites</Pill>
