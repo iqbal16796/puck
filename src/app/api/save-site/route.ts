@@ -88,16 +88,24 @@ export async function POST(request: Request) {
       );
     }
 
-    // Prevent claiming a slug already owned by another signed-in user
-    if (
-      existingSite &&
-      existingSite.user_id &&
-      user?.id &&
-      existingSite.user_id !== user.id
-    ) {
+    // Prevent unauthenticated or cross-user edits/claims on owned sites
+    if (existingSite?.user_id && existingSite.user_id !== user?.id) {
+      if (!user) {
+        return NextResponse.json(
+          { error: "Please sign in as the site owner to modify this site." },
+          { status: 401 }
+        );
+      }
       return NextResponse.json(
         { error: `The URL "/${cleanSiteName}" is already claimed by another user.` },
-        { status: 409 }
+        { status: draftSiteId && draftSiteId !== cleanSiteName ? 409 : 403 }
+      );
+    }
+
+    if (publish && !user) {
+      return NextResponse.json(
+        { error: "Please sign in before publishing this site." },
+        { status: 401 }
       );
     }
 
@@ -115,39 +123,9 @@ export async function POST(request: Request) {
       );
     }
 
-    // Handle optional account creation/sign-in when publishing with email
-    let authStatus: "authenticated" | "magic_link_sent" | "signup_confirmation_sent" | "skipped" =
-      user ? "authenticated" : "skipped";
-    let authUserId = user?.id ?? null;
-    const ownerEmail = (typeof email === "string" && email.trim()) || user?.email || null;
-
-    if (publish && !user && typeof email === "string" && email.trim()) {
-      const origin = new URL(request.url).origin;
-      const emailRedirectTo = `${origin}/auth/callback?next=${encodeURIComponent(`/${cleanSiteName}`)}`;
-      try {
-        if (typeof password === "string" && password.length >= 6) {
-          const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-            email: email.trim(),
-            password,
-            options: { emailRedirectTo },
-          });
-          if (!signUpError && signUpData.user) {
-            authUserId = signUpData.user.id;
-            authStatus = signUpData.session ? "authenticated" : "signup_confirmation_sent";
-          }
-        } else {
-          const { error: otpError } = await supabase.auth.signInWithOtp({
-            email: email.trim(),
-            options: { shouldCreateUser: true, emailRedirectTo },
-          });
-          if (!otpError) {
-            authStatus = "magic_link_sent";
-          }
-        }
-      } catch (authErr) {
-        console.warn("Non-fatal publish auth notice:", authErr);
-      }
-    }
+    const authStatus: "authenticated" | "skipped" = user ? "authenticated" : "skipped";
+    const authUserId = user?.id ?? null;
+    const ownerEmail = user?.email || (typeof email === "string" && email.trim()) || null;
 
     // Preview vs live split: explicit `publish: true` sets live; `publish: false`
     // preserves an existing site's published status.

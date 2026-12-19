@@ -5,6 +5,8 @@ import { createClient } from "@/utils/supabase/server";
 
 import { getTemplateConfig } from "@/configs";
 import { MagicSiteRenderer } from "@/components/MagicSiteRenderer";
+import { PreviewWatermark } from "@/components/PreviewWatermark";
+import { UNLOCK_AMOUNT_INR } from "@/lib/razorpay";
 
 export const revalidate = 0;
 
@@ -19,11 +21,23 @@ export default async function PreviewSitePage({ params }: { params: Promise<{ si
 
   const supabase = await createClient();
 
-  const { data: site } = await supabase
+  let site: any = null;
+  const { data: siteWithPaid, error: siteErr } = await supabase
     .from("sites")
-    .select("puck_data, template_id")
+    .select("puck_data, template_id, is_paid, is_published")
     .eq("site_name", siteId)
-    .single();
+    .maybeSingle();
+
+  if (siteErr) {
+    const { data: siteBasic } = await supabase
+      .from("sites")
+      .select("puck_data, template_id")
+      .eq("site_name", siteId)
+      .maybeSingle();
+    site = siteBasic;
+  } else {
+    site = siteWithPaid;
+  }
 
   if (!site) {
     notFound();
@@ -32,8 +46,16 @@ export default async function PreviewSitePage({ params }: { params: Promise<{ si
   const config = getTemplateConfig(site.template_id, site.puck_data);
 
   return (
-    <MagicSiteRenderer templateId={site.template_id} puckData={site.puck_data}>
-      <Render config={config} data={site.puck_data} />
-    </MagicSiteRenderer>
+    <>
+      <PreviewWatermark
+        siteId={siteId}
+        isPaid={Boolean(site.is_paid)}
+        isPublished={Boolean(site.is_published)}
+        unlockAmountInr={UNLOCK_AMOUNT_INR}
+      />
+      <MagicSiteRenderer templateId={site.template_id} puckData={site.puck_data}>
+        <Render config={config} data={site.puck_data} />
+      </MagicSiteRenderer>
+    </>
   );
 }

@@ -14,6 +14,22 @@ export async function GET(request: Request) {
     }
 
     const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    const { data: site } = await supabase
+      .from("sites")
+      .select("user_id")
+      .eq("site_name", siteId)
+      .maybeSingle();
+
+    if (site?.user_id && site.user_id !== user?.id) {
+      return NextResponse.json(
+        { error: user ? "You do not have permission to view version history for this site." : "Please sign in to view version history." },
+        { status: user ? 403 : 401 }
+      );
+    }
 
     if (versionId) {
       const { data, error } = await supabase

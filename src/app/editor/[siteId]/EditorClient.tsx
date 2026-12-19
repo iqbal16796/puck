@@ -178,6 +178,16 @@ export function EditorClient({
   const [aiPrompt, setAiPrompt] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [activeMobileTab, setActiveMobileTab] = useState<MobileTab>("canvas");
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(max-width: 767px)");
+    const update = () => setIsMobileViewport(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   const currentDataRef = useRef<string>("");
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -547,13 +557,7 @@ export function EditorClient({
               }
 
               setIsPublished(true);
-              if (verifyJson.authStatus === "magic_link_sent") {
-                toast.success("Payment verified & site published! Check your email for your login link.");
-              } else if (verifyJson.authStatus === "signup_confirmation_sent") {
-                toast.success("Payment verified & site published! Check your email to confirm your account.");
-              } else {
-                toast.success("Payment verified & site published!");
-              }
+              toast.success("Payment verified & site published!");
 
               router.push(`/${unlockedSlug}`);
               resolve(null);
@@ -669,6 +673,8 @@ export function EditorClient({
             onChange={handlePuckChange}
             onPublish={handlePuckPublish}
             overrides={puckOverrides}
+            permissions={isMobileViewport ? { drag: false } : undefined}
+            dnd={isMobileViewport ? { disableAutoScroll: true } : undefined}
           />
         </MagicSiteRenderer>
       </div>

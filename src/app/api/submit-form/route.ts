@@ -43,6 +43,30 @@ export async function GET(request: Request) {
     }
 
     const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "Please sign in to view form submissions." },
+        { status: 401 }
+      );
+    }
+
+    const { data: site } = await supabase
+      .from("sites")
+      .select("user_id")
+      .eq("site_name", siteId)
+      .maybeSingle();
+
+    if (site?.user_id && site.user_id !== user.id) {
+      return NextResponse.json(
+        { error: "You do not have permission to view submissions for this site." },
+        { status: 403 }
+      );
+    }
+
     const { data, error } = await supabase
       .from("site_submissions")
       .select("id, block_type, name, email, payload, created_at")

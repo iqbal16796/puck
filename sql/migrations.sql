@@ -26,13 +26,13 @@ CREATE POLICY "Public can read sites"
 DROP POLICY IF EXISTS "Public can insert sites" ON sites;
 CREATE POLICY "Public can insert sites"
   ON sites FOR INSERT
-  WITH CHECK (true);
+  WITH CHECK (user_id IS NULL OR auth.uid() = user_id);
 
 DROP POLICY IF EXISTS "Public can update sites" ON sites;
 CREATE POLICY "Public can update sites"
   ON sites FOR UPDATE
-  USING (true)
-  WITH CHECK (true);
+  USING (auth.uid() = user_id OR user_id IS NULL)
+  WITH CHECK (auth.uid() = user_id OR user_id IS NULL);
 
 DROP POLICY IF EXISTS "Owners can delete sites" ON sites;
 CREATE POLICY "Owners can delete sites"
@@ -67,7 +67,7 @@ CREATE POLICY "Site owners can read site_submissions"
     EXISTS (
       SELECT 1 FROM sites
       WHERE sites.site_name = site_submissions.site_name
-        AND (sites.user_id = auth.uid() OR sites.user_id IS NULL)
+        AND sites.user_id = auth.uid()
     )
   );
 
@@ -107,17 +107,17 @@ ALTER TABLE site_payments ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Users can read own site_payments" ON site_payments;
 CREATE POLICY "Users can read own site_payments"
   ON site_payments FOR SELECT
-  USING (auth.uid() = user_id OR user_id IS NULL);
+  USING (auth.uid() = user_id);
 
 DROP POLICY IF EXISTS "Server can insert site_payments" ON site_payments;
 CREATE POLICY "Server can insert site_payments"
   ON site_payments FOR INSERT
-  WITH CHECK (true);
+  WITH CHECK (auth.uid() = user_id);
 
 DROP POLICY IF EXISTS "Server can update site_payments" ON site_payments;
 CREATE POLICY "Server can update site_payments"
   ON site_payments FOR UPDATE
-  USING (true)
-  WITH CHECK (true);
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
 
 

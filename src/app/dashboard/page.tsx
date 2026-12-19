@@ -77,7 +77,8 @@ export default function DashboardPage() {
     const supabase = createClient();
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(() => {
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "INITIAL_SESSION") return;
       loadSites();
     });
     return () => subscription.unsubscribe();
@@ -134,6 +135,14 @@ export default function DashboardPage() {
     try {
       const res = await fetch(`/api/submit-form?siteId=${encodeURIComponent(siteName)}`);
       const json = await res.json();
+      if (!res.ok) {
+        setLeadsSite(null);
+        if (res.status === 401) {
+          setAuthOpen(true);
+        }
+        toast.error(json.error || "Failed to load submissions");
+        return;
+      }
       setLeads(json.submissions ?? []);
     } catch {
       toast.error("Failed to load submissions");

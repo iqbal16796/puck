@@ -10,16 +10,40 @@ export async function PATCH(
     const { siteId } = await params;
     const body = await request.json();
     const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    const { data: currentSite, error: fetchErr } = await supabase
+      .from("sites")
+      .select("site_name, user_id, is_paid")
+      .eq("site_name", siteId)
+      .maybeSingle();
+
+    if (!fetchErr && !currentSite) {
+      return NextResponse.json({ error: "Site not found." }, { status: 404 });
+    }
+
+    if (currentSite?.user_id && currentSite.user_id !== user?.id) {
+      return NextResponse.json(
+        {
+          error: user
+            ? "You do not have permission to modify this site."
+            : "Please sign in to modify this site.",
+        },
+        { status: user ? 403 : 401 }
+      );
+    }
 
     const updates: Record<string, any> = {};
     if (typeof body.is_published === "boolean") {
       if (body.is_published === true) {
-        const { data: currentSite, error: fetchErr } = await supabase
-          .from("sites")
-          .select("is_paid")
-          .eq("site_name", siteId)
-          .maybeSingle();
-
+        if (!user) {
+          return NextResponse.json(
+            { error: "Please sign in before publishing this site." },
+            { status: 401 }
+          );
+        }
         if (!fetchErr && !currentSite?.is_paid) {
           return NextResponse.json(
             {
@@ -72,6 +96,26 @@ export async function DELETE(
   try {
     const { siteId } = await params;
     const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    const { data: currentSite } = await supabase
+      .from("sites")
+      .select("site_name, user_id")
+      .eq("site_name", siteId)
+      .maybeSingle();
+
+    if (currentSite?.user_id && currentSite.user_id !== user?.id) {
+      return NextResponse.json(
+        {
+          error: user
+            ? "You do not have permission to delete this site."
+            : "Please sign in to delete this site.",
+        },
+        { status: user ? 403 : 401 }
+      );
+    }
 
     const { error } = await supabase.from("sites").delete().eq("site_name", siteId);
 

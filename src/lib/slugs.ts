@@ -5,6 +5,7 @@ export const RESERVED_SLUGS = new Set([
   "editor",
   "login",
   "signup",
+  "reset-password",
   "preview",
   "privacy",
   "terms",

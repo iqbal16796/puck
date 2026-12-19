@@ -12,6 +12,9 @@ export async function POST(request: Request) {
     }
 
     const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
     const { data: source, error: fetchError } = await supabase
       .from("sites")
@@ -32,6 +35,7 @@ export async function POST(request: Request) {
         template_id: source.template_id,
         puck_data: source.puck_data,
         is_published: false,
+        ...(user ? { user_id: user.id, owner_email: user.email ?? null } : {}),
       })
       .select()
       .single();

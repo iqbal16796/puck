@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShieldCheck, Sparkles, Lock, Mail } from "lucide-react";
+import { ShieldCheck, Sparkles, Lock, Mail, Eye, EyeOff } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { sanitizeSiteSlug } from "@/lib/slugs";
 
@@ -40,6 +40,7 @@ export function PublishModal({
   const [authMode, setAuthMode] = useState<"signup" | "signin">("signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
   const [domainPrefix, setDomainPrefix] = useState("yourdomain.com/");
   const [isLoading, setIsLoading] = useState(false);
@@ -47,26 +48,53 @@ export function PublishModal({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
+  const pendingSlugKey = `puck_pending_slug_${siteId}`;
+
   useEffect(() => {
     if (!isOpen) return;
     setError(null);
     setNotice(null);
     setLoadingLabel(null);
-    setSlug(
-      initialSiteTitle && siteId.startsWith("site-")
-        ? sanitizeSiteSlug(initialSiteTitle) || siteId
-        : siteId
-    );
+    setShowPassword(false);
+
+    let restoredSlug: string | null = null;
     if (typeof window !== "undefined") {
       setDomainPrefix(`${window.location.host}/`);
+      try {
+        restoredSlug = window.sessionStorage.getItem(pendingSlugKey);
+      } catch {
+        // Ignore storage access errors
+      }
     }
+
+    setSlug(
+      restoredSlug ||
+        (initialSiteTitle && siteId.startsWith("site-")
+          ? sanitizeSiteSlug(initialSiteTitle) || siteId
+          : siteId)
+    );
+
     const supabase = createClient();
     supabase.auth.getUser().then(({ data }) => {
       const userEmail = data.user?.email ?? null;
       setSignedInEmail(userEmail);
       if (userEmail) setEmail(userEmail);
     });
-  }, [isOpen, siteId, initialSiteTitle]);
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      const userEmail = session?.user?.email ?? null;
+      setSignedInEmail(userEmail);
+      if (userEmail) {
+        setEmail(userEmail);
+        setNotice(null);
+        setError(null);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [isOpen, siteId, initialSiteTitle, pendingSlugKey]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,8 +122,12 @@ export function PublishModal({
 
       // Ensure user has an active Supabase session before proceeding to payment/publish
       if (!session?.user?.id) {
-        if (password.length < 6) {
+        if (authMode === "signup" && password.length < 6) {
           setError("Password must be at least 6 characters.");
+          return;
+        }
+        if (authMode === "signin" && !password) {
+          setError("Please enter your password.");
           return;
         }
 
@@ -130,9 +162,14 @@ export function PublishModal({
 
           session = signUpData.session;
           if (!session?.user?.id) {
+            try {
+              window.sessionStorage.setItem(pendingSlugKey, cleanSlug);
+            } catch {
+              // Ignore storage access errors
+            }
             setAuthMode("signin");
             setNotice(
-              `Verification email sent to ${cleanEmail}. Confirm your email, then click Sign in to complete payment.`
+              `Verification email sent to ${cleanEmail}. Confirm your email—we'll sign you in here automatically once verified.`
             );
             return;
           }
@@ -159,6 +196,12 @@ export function PublishModal({
         setSignedInEmail(session.user.email ?? cleanEmail);
       }
 
+      try {
+        window.sessionStorage.removeItem(pendingSlugKey);
+      } catch {
+        // Ignore storage access errors
+      }
+
       setLoadingLabel(isPaid ? "Publishing..." : "Opening Razorpay...");
       const errMsg = await onPublish({
         email: session?.user?.email ?? cleanEmail,
@@ -168,6 +211,31 @@ export function PublishModal({
       if (errMsg) {
         setError(errMsg);
       }
+    } finally {
+      setIsLoading(false);
+      setLoadingLabel(null);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      setError("Enter your email address above first to reset your password.");
+      return;
+    }
+    setError(null);
+    setNotice(null);
+    setIsLoading(true);
+    setLoadingLabel("Sending reset link...");
+    try {
+      const supabase = createClient();
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+        redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+      });
+      if (resetError) throw resetError;
+      setNotice(`Password reset link sent to ${cleanEmail}. Open it to set a new password.`);
+    } catch (err: any) {
+      setError(err?.message || "Could not send password reset email.");
     } finally {
       setIsLoading(false);
       setLoadingLabel(null);
@@ -301,15 +369,26 @@ export function PublishModal({
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-zinc-300">
-                      Password
-                    </label>
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <label className="text-sm font-medium text-zinc-300">
+                        Password
+                      </label>
+                      {authMode === "signin" && (
+                        <button
+                          type="button"
+                          onClick={handleForgotPassword}
+                          className="text-xs text-rose-400 hover:underline"
+                        >
+                          Forgot password?
+                        </button>
+                      )}
+                    </div>
                     <div className="relative">
                       <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
                       <input
-                        type="password"
+                        type={showPassword ? "text" : "password"}
                         required
-                        minLength={6}
+                        minLength={authMode === "signup" ? 6 : undefined}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder={
@@ -317,8 +396,16 @@ export function PublishModal({
                             ? "Create a password (min 6 chars)"
                             : "Enter your password"
                         }
-                        className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-3 pl-10 pr-4 text-sm text-white outline-none transition-all placeholder:text-zinc-700 focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
+                        className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-3 pl-10 pr-10 text-sm text-white outline-none transition-all placeholder:text-zinc-700 focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
                       />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+                      >
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
                     </div>
                   </div>
                 </>
