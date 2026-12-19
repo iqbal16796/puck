@@ -17,7 +17,6 @@ export async function POST(request: Request) {
       siteId,
       slug,
       email,
-      password,
       puckData,
       templateId,
       siteTitle,
@@ -52,38 +51,15 @@ export async function POST(request: Request) {
       data: { user },
     } = await supabase.auth.getUser();
 
-    let authStatus: "authenticated" | "magic_link_sent" | "signup_confirmation_sent" | "skipped" =
-      user ? "authenticated" : "skipped";
-    let authUserId = user?.id ?? null;
-    const ownerEmail = (typeof email === "string" && email.trim()) || user?.email || null;
+    // Preserve user_id from active session or from the pre-payment site_payments row
+    const { data: existingPayment } = await supabase
+      .from("site_payments")
+      .select("user_id")
+      .eq("razorpay_order_id", String(razorpay_order_id))
+      .maybeSingle();
 
-    if (publish && !user && typeof email === "string" && email.trim()) {
-      const origin = new URL(request.url).origin;
-      const emailRedirectTo = `${origin}/auth/callback?next=${encodeURIComponent(`/${cleanSlug}`)}`;
-      try {
-        if (typeof password === "string" && password.length >= 6) {
-          const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-            email: email.trim(),
-            password,
-            options: { emailRedirectTo },
-          });
-          if (!signUpError && signUpData.user) {
-            authUserId = signUpData.user.id;
-            authStatus = signUpData.session ? "authenticated" : "signup_confirmation_sent";
-          }
-        } else {
-          const { error: otpError } = await supabase.auth.signInWithOtp({
-            email: email.trim(),
-            options: { shouldCreateUser: true, emailRedirectTo },
-          });
-          if (!otpError) {
-            authStatus = "magic_link_sent";
-          }
-        }
-      } catch (authErr) {
-        console.warn("Non-fatal verify auth notice:", authErr);
-      }
-    }
+    const authUserId = user?.id ?? existingPayment?.user_id ?? null;
+    const ownerEmail = (typeof email === "string" && email.trim()) || user?.email || null;
 
     // Record paid status in site_payments
     const { error: paymentErr } = await supabase.from("site_payments").upsert(
@@ -104,13 +80,14 @@ export async function POST(request: Request) {
     const nowIso = new Date().toISOString();
     const { data: existing } = await supabase
       .from("sites")
-      .select("puck_data, template_id, is_published")
+      .select("puck_data, template_id, is_published, user_id")
       .eq("site_name", cleanSlug)
       .maybeSingle();
 
     const finalPuckData = puckData || existing?.puck_data || {};
     const finalTemplateId = templateId || existing?.template_id || "salon";
     const finalPublished = publish ? true : Boolean(existing?.is_published);
+    const resolvedUserId = existing?.user_id ?? authUserId;
 
     const { data: savedSite, error: upsertErr } = await supabase
       .from("sites")
@@ -123,7 +100,7 @@ export async function POST(request: Request) {
           is_paid: true,
           payment_id: String(razorpay_payment_id),
           paid_at: nowIso,
-          ...(authUserId ? { user_id: authUserId } : {}),
+          ...(resolvedUserId ? { user_id: resolvedUserId } : {}),
           ...(ownerEmail ? { owner_email: ownerEmail } : {}),
           ...(siteTitle ? { site_title: String(siteTitle).trim() } : {}),
           updated_at: nowIso,
@@ -159,7 +136,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       site: savedSite,
-      authStatus,
+      authStatus: resolvedUserId ? "authenticated" : "skipped",
     });
   } catch (err: any) {
     console.error("Razorpay verify error:", err);

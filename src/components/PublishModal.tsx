@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShieldCheck, Sparkles } from "lucide-react";
+import { ShieldCheck, Sparkles, Lock, Mail } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { sanitizeSiteSlug } from "@/lib/slugs";
 
@@ -37,16 +37,21 @@ export function PublishModal({
       : siteId;
 
   const [slug, setSlug] = useState(suggestedSlug);
+  const [authMode, setAuthMode] = useState<"signup" | "signin">("signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
   const [domainPrefix, setDomainPrefix] = useState("yourdomain.com/");
   const [isLoading, setIsLoading] = useState(false);
+  const [loadingLabel, setLoadingLabel] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
     setError(null);
+    setNotice(null);
+    setLoadingLabel(null);
     setSlug(
       initialSiteTitle && siteId.startsWith("site-")
         ? sanitizeSiteSlug(initialSiteTitle) || siteId
@@ -66,6 +71,7 @@ export function PublishModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setNotice(null);
 
     const cleanSlug = sanitizeSiteSlug(slug);
     if (!cleanSlug || cleanSlug.length < 2) {
@@ -73,11 +79,89 @@ export function PublishModal({
       return;
     }
 
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      setError("Please enter your email address.");
+      return;
+    }
+
     setIsLoading(true);
     try {
+      const supabase = createClient();
+      let {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      // Ensure user has an active Supabase session before proceeding to payment/publish
+      if (!session?.user?.id) {
+        if (password.length < 6) {
+          setError("Password must be at least 6 characters.");
+          return;
+        }
+
+        if (authMode === "signup") {
+          setLoadingLabel("Creating account...");
+          const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+            email: cleanEmail,
+            password,
+            options: {
+              emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(
+                `/editor/${siteId}`
+              )}`,
+            },
+          });
+
+          if (signUpError) {
+            const msg = signUpError.message.toLowerCase();
+            if (
+              msg.includes("already registered") ||
+              msg.includes("already exists") ||
+              signUpError.status === 422
+            ) {
+              setAuthMode("signin");
+              setError(
+                "An account with this email already exists. Enter your password to sign in and continue."
+              );
+              return;
+            }
+            setError(signUpError.message || "Could not create account.");
+            return;
+          }
+
+          session = signUpData.session;
+          if (!session?.user?.id) {
+            setAuthMode("signin");
+            setNotice(
+              `Verification email sent to ${cleanEmail}. Confirm your email, then click Sign in to complete payment.`
+            );
+            return;
+          }
+        } else {
+          setLoadingLabel("Signing in...");
+          const { data: signInData, error: signInError } =
+            await supabase.auth.signInWithPassword({
+              email: cleanEmail,
+              password,
+            });
+
+          if (signInError) {
+            setError(signInError.message || "Invalid email or password.");
+            return;
+          }
+          session = signInData.session;
+        }
+
+        if (!session?.user?.id) {
+          setError("Please sign in to continue.");
+          return;
+        }
+
+        setSignedInEmail(session.user.email ?? cleanEmail);
+      }
+
+      setLoadingLabel(isPaid ? "Publishing..." : "Opening Razorpay...");
       const errMsg = await onPublish({
-        email: email.trim(),
-        password: password.trim() || undefined,
+        email: session?.user?.email ?? cleanEmail,
         siteName: cleanSlug,
         siteTitle: initialSiteTitle,
       });
@@ -86,6 +170,7 @@ export function PublishModal({
       }
     } finally {
       setIsLoading(false);
+      setLoadingLabel(null);
     }
   };
 
@@ -120,11 +205,11 @@ export function PublishModal({
                   : "Unlock & Publish Site"}
               </h2>
               <p className="mt-2 text-sm text-zinc-400">
-                {isPaid
-                  ? signedInEmail
+                {signedInEmail
+                  ? isPaid
                     ? `Publishing under ${signedInEmail}.`
-                    : "Your site is already unlocked — publish your updates anytime."
-                  : "One-time unlock per site for live publishing and static HTML ZIP export."}
+                    : `Signed in as ${signedInEmail}. One-time unlock for live site & ZIP export.`
+                  : "Create an account or sign in to link this site before checkout."}
               </p>
             </div>
 
@@ -163,34 +248,97 @@ export function PublishModal({
                 </div>
               </div>
 
-              <div>
-                <label className="mb-2 block text-sm font-medium text-zinc-300">
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  required
-                  readOnly={Boolean(signedInEmail)}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="hello@example.com"
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-white outline-none transition-all placeholder:text-zinc-700 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 read-only:opacity-75"
-                />
-              </div>
+              {!signedInEmail ? (
+                <>
+                  <div className="grid grid-cols-2 gap-1 rounded-xl border border-zinc-800 bg-zinc-950 p-1 text-xs font-medium">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthMode("signup");
+                        setError(null);
+                        setNotice(null);
+                      }}
+                      className={`rounded-lg py-2 transition-colors ${
+                        authMode === "signup"
+                          ? "bg-rose-600 text-white"
+                          : "text-zinc-400 hover:text-white"
+                      }`}
+                    >
+                      Create account
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthMode("signin");
+                        setError(null);
+                        setNotice(null);
+                      }}
+                      className={`rounded-lg py-2 transition-colors ${
+                        authMode === "signin"
+                          ? "bg-rose-600 text-white"
+                          : "text-zinc-400 hover:text-white"
+                      }`}
+                    >
+                      Sign in
+                    </button>
+                  </div>
 
-              {!signedInEmail && (
+                  <div>
+                    <label className="mb-1.5 block text-sm font-medium text-zinc-300">
+                      Email Address
+                    </label>
+                    <div className="relative">
+                      <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                      <input
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="hello@example.com"
+                        className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-3 pl-10 pr-4 text-sm text-white outline-none transition-all placeholder:text-zinc-700 focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-sm font-medium text-zinc-300">
+                      Password
+                    </label>
+                    <div className="relative">
+                      <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                      <input
+                        type="password"
+                        required
+                        minLength={6}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder={
+                          authMode === "signup"
+                            ? "Create a password (min 6 chars)"
+                            : "Enter your password"
+                        }
+                        className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-3 pl-10 pr-4 text-sm text-white outline-none transition-all placeholder:text-zinc-700 focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
+                      />
+                    </div>
+                  </div>
+                </>
+              ) : (
                 <div>
                   <label className="mb-2 block text-sm font-medium text-zinc-300">
-                    Password <span className="text-xs text-zinc-500">(optional — or we&apos;ll send a magic link)</span>
+                    Account Email
                   </label>
                   <input
-                    type="password"
-                    minLength={6}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Create a password (min 6 chars)"
-                    className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-white outline-none transition-all placeholder:text-zinc-700 focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
+                    type="email"
+                    readOnly
+                    value={signedInEmail}
+                    className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-zinc-300 opacity-80 outline-none"
                   />
+                </div>
+              )}
+
+              {notice && (
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300">
+                  {notice}
                 </div>
               )}
 
@@ -206,9 +354,7 @@ export function PublishModal({
                 className="mt-2 w-full rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 py-3.5 text-sm font-semibold text-white shadow-lg shadow-rose-900/50 transition-all hover:scale-[1.02] hover:from-rose-500 hover:to-rose-400 active:scale-[0.98] disabled:opacity-70 disabled:hover:scale-100"
               >
                 {isLoading
-                  ? isPaid
-                    ? "Publishing..."
-                    : "Opening Razorpay..."
+                  ? loadingLabel || (isPaid ? "Publishing..." : "Opening Razorpay...")
                   : isPaid
                   ? mode === "export"
                     ? "Export ZIP"

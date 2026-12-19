@@ -42,7 +42,8 @@ export async function POST(request: Request) {
     const notes = paymentEntity?.notes || orderEntity?.notes || {};
     const targetSlug = sanitizeSiteSlug(String(notes.slug || notes.siteId || ""));
     const draftSiteId = sanitizeSiteSlug(String(notes.siteId || ""));
-    const userId = typeof notes.userId === "string" && notes.userId ? notes.userId : null;
+    const notesUserId = typeof notes.userId === "string" && notes.userId ? notes.userId : null;
+    const notesEmail = typeof notes.email === "string" && notes.email ? notes.email : null;
 
     if (!orderId || !targetSlug) {
       return NextResponse.json({ received: true, skipped: "Missing orderId or site slug in notes" });
@@ -54,6 +55,15 @@ export async function POST(request: Request) {
       supabaseUrl && serviceKey
         ? createSupabaseAdmin(supabaseUrl, serviceKey)
         : await createClient();
+
+    // Preserve user_id from notes or existing site_payments row for mobile UPI recoveries
+    const { data: existingPayment } = await db
+      .from("site_payments")
+      .select("user_id")
+      .eq("razorpay_order_id", String(orderId))
+      .maybeSingle();
+
+    const userId = notesUserId || existingPayment?.user_id || null;
 
     await db.from("site_payments").upsert(
       {
@@ -71,7 +81,7 @@ export async function POST(request: Request) {
     const nowIso = new Date().toISOString();
     const { data: existingTarget } = await db
       .from("sites")
-      .select("site_name")
+      .select("site_name, user_id")
       .eq("site_name", targetSlug)
       .maybeSingle();
 
@@ -83,6 +93,8 @@ export async function POST(request: Request) {
           is_published: true,
           payment_id: paymentId ? String(paymentId) : null,
           paid_at: nowIso,
+          ...(!existingTarget.user_id && userId ? { user_id: userId } : {}),
+          ...(notesEmail ? { owner_email: notesEmail } : {}),
           updated_at: nowIso,
         })
         .eq("site_name", targetSlug);
@@ -96,6 +108,8 @@ export async function POST(request: Request) {
           is_published: true,
           payment_id: paymentId ? String(paymentId) : null,
           paid_at: nowIso,
+          ...(userId ? { user_id: userId } : {}),
+          ...(notesEmail ? { owner_email: notesEmail } : {}),
           updated_at: nowIso,
         })
         .eq("site_name", draftSiteId);

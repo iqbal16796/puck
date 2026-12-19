@@ -9,6 +9,18 @@ import {
 
 export async function POST(request: Request) {
   try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "Please sign in or create an account before continuing to payment." },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json();
     const rawSiteId = String(body.siteId || "");
     const rawSlug = String(body.slug || body.siteName || rawSiteId);
@@ -42,11 +54,6 @@ export async function POST(request: Request) {
       );
     }
 
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
     // Prevent paying for a slug already owned by another signed-in user
     const { data: existing } = await supabase
       .from("sites")
@@ -54,7 +61,7 @@ export async function POST(request: Request) {
       .eq("site_name", cleanSlug)
       .maybeSingle();
 
-    if (existing?.user_id && user?.id && existing.user_id !== user.id) {
+    if (existing?.user_id && existing.user_id !== user.id) {
       return NextResponse.json(
         { error: `The URL "/${cleanSlug}" is already claimed by another user.` },
         { status: 409 }
@@ -64,13 +71,24 @@ export async function POST(request: Request) {
     if (
       cleanDraftId !== cleanSlug &&
       existing?.is_published &&
-      (!existing.user_id || existing.user_id !== user?.id)
+      (!existing.user_id || existing.user_id !== user.id)
     ) {
       return NextResponse.json(
         { error: `The URL "/${cleanSlug}" is already taken. Please pick another URL.` },
         { status: 409 }
       );
     }
+
+    // Ensure the current draft/site row carries ownership before opening Razorpay
+    await supabase
+      .from("sites")
+      .update({
+        user_id: user.id,
+        ...(user.email ? { owner_email: user.email } : {}),
+        updated_at: new Date().toISOString(),
+      })
+      .eq("site_name", cleanDraftId)
+      .is("user_id", null);
 
     const order = await createRazorpayOrder({
       amount: UNLOCK_AMOUNT_PAISE,
@@ -79,15 +97,15 @@ export async function POST(request: Request) {
       notes: {
         siteId: cleanDraftId,
         slug: cleanSlug,
-        email: email || user?.email || "",
-        userId: user?.id || "",
+        email: email || user.email || "",
+        userId: user.id,
       },
     });
 
-    // Record initial payment attempt
+    // Record initial payment attempt with authenticated user_id
     const { error: paymentInsertErr } = await supabase.from("site_payments").insert({
       site_id: cleanSlug,
-      user_id: user?.id ?? null,
+      user_id: user.id,
       razorpay_order_id: order.id,
       amount: order.amount,
       currency: order.currency,
