@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { WellnessReveal, WellnessMagnetic } from "./WellnessMotion";
+import { QuickInquiryModal } from "@/components/QuickInquiryModal";
 
 export interface WellnessPricingProps {
   plans: {
@@ -15,7 +16,10 @@ export interface WellnessPricingProps {
 }
 
 export const WellnessPricing = ({ plans }: WellnessPricingProps) => {
+  const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
+
   return (
+    <>
     <section className="bg-stone-50 py-32 overflow-hidden">
       <div className="mx-auto max-w-6xl px-6">
         
@@ -31,6 +35,7 @@ export const WellnessPricing = ({ plans }: WellnessPricingProps) => {
           {plans.map((plan, idx) => (
             <WellnessReveal key={idx} delay={idx * 150} direction="up" duration={800}>
               <div 
+                onClick={() => setSelectedPlan(`${plan.name} — ${plan.price} ${plan.period}`)}
                 className={`group relative flex flex-col md:flex-row md:items-center justify-between p-8 md:p-12 rounded-[2.5rem] transition-all duration-500 cursor-pointer overflow-hidden ${
                   plan.featured 
                     ? "bg-stone-950 text-white shadow-2xl hover:scale-[1.02]" 
@@ -74,7 +79,7 @@ export const WellnessPricing = ({ plans }: WellnessPricingProps) => {
                     <span className={`text-xs tracking-widest uppercase ${plan.featured ? "text-stone-500" : "text-stone-400"}`}>{plan.period}</span>
                   </div>
                   
-                  <WellnessMagnetic>
+                  <WellnessMagnetic as="button" type="button">
                     <div className={`h-16 w-16 rounded-full flex items-center justify-center transition-colors duration-300 ${
                       plan.featured
                         ? "bg-emerald-500 text-stone-950 group-hover:bg-emerald-400"
@@ -93,5 +98,14 @@ export const WellnessPricing = ({ plans }: WellnessPricingProps) => {
         </div>
       </div>
     </section>
+    <QuickInquiryModal
+      isOpen={Boolean(selectedPlan)}
+      onClose={() => setSelectedPlan(null)}
+      title="Join Membership"
+      contextInfo={selectedPlan || undefined}
+      submitLabel="Confirm Membership"
+      blockType="WellnessPricing"
+    />
+    </>
   );
 };

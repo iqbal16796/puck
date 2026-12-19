@@ -1,19 +1,25 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Check, Plus, ShoppingBag } from "lucide-react";
 import { useMirrorSpotlight, MirrorSpotlight } from "./salonPrimitives";
 import { RevealText } from "./artisanPrimitives";
+import { parseNumericPrice, useSiteOrder } from "@/components/SiteOrderProvider";
 
 export type ServiceMenuProps = {
   categories: string[];
   services: { title: string; price: string; description: string; category: string }[];
   currencySymbol: string;
+  whatsappNumber?: string;
 };
 
 type ServiceItem = { title: string; price: string; description: string; category: string };
 
 const ServiceCard = ({ service, currencySymbol }: { service: ServiceItem; currencySymbol: string }) => {
   const { onMouseMove, background } = useMirrorSpotlight();
+  const order = useSiteOrder();
+  const itemId = `salon:${service.category}:${service.title}`;
+  const qty = order?.getQuantity(itemId) ?? 0;
 
   return (
     <motion.div
@@ -24,7 +30,7 @@ const ServiceCard = ({ service, currencySymbol }: { service: ServiceItem; curren
       transition={{ duration: 0.35, type: "spring" }}
       whileHover={{ y: -8, transition: { type: "spring", stiffness: 300 } }}
       onMouseMove={onMouseMove}
-      className="group relative p-8 rounded-3xl bg-[#241019]/70 border border-[#e8d0a0]/15 backdrop-blur-md flex flex-col justify-between gap-4 hover:border-rose-400/40 transition-colors w-full cursor-pointer shadow-[0_30px_60px_-30px_rgba(0,0,0,0.65)] overflow-hidden"
+      className="group relative p-8 rounded-3xl bg-[#241019]/70 border border-[#e8d0a0]/15 backdrop-blur-md flex flex-col justify-between gap-4 hover:border-rose-400/40 transition-colors w-full shadow-[0_30px_60px_-30px_rgba(0,0,0,0.65)] overflow-hidden"
     >
       <MirrorSpotlight background={background} />
       <div className="relative z-10 flex justify-between items-start gap-4">
@@ -33,13 +39,53 @@ const ServiceCard = ({ service, currencySymbol }: { service: ServiceItem; curren
           {currencySymbol}{service.price}
         </span>
       </div>
-      <p className="relative z-10 text-rose-100/60 text-sm leading-relaxed mt-2">{service.description}</p>
+      <p className="relative z-10 text-rose-100/60 text-sm leading-relaxed mt-2 flex-1">{service.description}</p>
+      {order && (
+        <div className="relative z-10 pt-2">
+          {qty > 0 ? (
+            <button
+              type="button"
+              onClick={() => order.removeItem(itemId)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-4 py-1.5 text-xs font-semibold text-emerald-300"
+            >
+              <Check className="h-3.5 w-3.5" /> Selected ({qty}) · Remove
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() =>
+                order.addItem({
+                  id: itemId,
+                  title: service.title,
+                  price: parseNumericPrice(service.price),
+                  priceDisplay: `${currencySymbol}${service.price}`,
+                  category: service.category,
+                })
+              }
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#e8d0a0]/30 bg-[#e8d0a0]/10 px-4 py-1.5 text-xs font-semibold text-[#e8d0a0] transition hover:bg-[#e8d0a0] hover:text-[#170b13]"
+            >
+              <Plus className="h-3.5 w-3.5" /> Book Service
+            </button>
+          )}
+        </div>
+      )}
     </motion.div>
   );
 };
 
-export const ServiceMenu = ({ categories = [], services = [], currencySymbol = "$" }: ServiceMenuProps) => {
+export const ServiceMenu = ({
+  categories = [],
+  services = [],
+  currencySymbol = "$",
+  whatsappNumber,
+}: ServiceMenuProps) => {
   const [activeCategory, setActiveCategory] = useState(categories[0] || "All");
+  const order = useSiteOrder();
+
+  useEffect(() => {
+    if (order && currencySymbol) order.setCurrencySymbol(currencySymbol);
+    if (order && whatsappNumber) order.setWhatsappNumber(whatsappNumber);
+  }, [order, currencySymbol, whatsappNumber]);
 
   const filteredServices =
     activeCategory === "All" || !activeCategory
@@ -47,7 +93,7 @@ export const ServiceMenu = ({ categories = [], services = [], currencySymbol = "
       : services.filter((s) => s.category === activeCategory);
 
   return (
-    <section className="w-full bg-[#170b13] text-white">
+    <section id="services" className="w-full bg-[#170b13] text-white">
       <div className="w-full max-w-6xl mx-auto px-6 py-24 flex flex-col items-center gap-12">
         <RevealText className="text-center flex flex-col gap-4 w-full items-center">
           <span className="eyebrow text-[#e8d0a0]">The Menu</span>
@@ -59,6 +105,7 @@ export const ServiceMenu = ({ categories = [], services = [], currencySymbol = "
         {categories && categories.length > 0 && (
           <div className="flex flex-wrap items-center justify-center gap-2 p-1.5 rounded-full bg-[#241019]/60 border border-[#e8d0a0]/15 backdrop-blur-md">
             <button
+              type="button"
               onClick={() => setActiveCategory("All")}
               className="relative px-6 py-2.5 text-sm font-medium transition-colors z-10"
             >
@@ -77,6 +124,7 @@ export const ServiceMenu = ({ categories = [], services = [], currencySymbol = "
             {categories.map((cat, i) => (
               <button
                 key={i}
+                type="button"
                 onClick={() => setActiveCategory(cat)}
                 className="relative px-6 py-2.5 text-sm font-medium transition-colors z-10"
               >
@@ -102,6 +150,18 @@ export const ServiceMenu = ({ categories = [], services = [], currencySymbol = "
             ))}
           </AnimatePresence>
         </motion.div>
+
+        {order && order.totalCount > 0 && (
+          <button
+            type="button"
+            onClick={() => order.setIsCartOpen(true)}
+            className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-rose-600 to-[#5b1f45] px-8 py-3.5 text-sm font-semibold text-white shadow-lg transition hover:scale-105"
+          >
+            <ShoppingBag className="h-4 w-4" />
+            Book Selected ({order.totalCount}) · {currencySymbol}
+            {order.subtotal.toFixed(2)}
+          </button>
+        )}
       </div>
     </section>
   );

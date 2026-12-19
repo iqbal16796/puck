@@ -1,8 +1,9 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
 import { CrispIn } from "./plumberPrimitives";
+import { QuickInquiryModal } from "@/components/QuickInquiryModal";
 
 export type PricingTableProps = {
   title: string;
@@ -11,7 +12,10 @@ export type PricingTableProps = {
 };
 
 export const PricingTable = ({ title, subtitle, plans = [] }: PricingTableProps) => {
+  const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
+
   return (
+    <>
     <section className="py-24 bg-white w-full overflow-hidden">
       <div className="max-w-7xl mx-auto px-6">
         <CrispIn className="text-center mb-16">
@@ -62,6 +66,8 @@ export const PricingTable = ({ title, subtitle, plans = [] }: PricingTableProps)
               </ul>
 
               <button
+                type="button"
+                onClick={() => setSelectedPlan(`${plan.name} — ${plan.price}`)}
                 className={`w-full py-4 rounded-lg font-bold uppercase tracking-wide text-sm transition-colors ${
                   plan.isPopular
                     ? "bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-orange-400 text-white shadow-[0_16px_40px_-16px_rgba(249,115,22,0.6)]"
@@ -75,5 +81,14 @@ export const PricingTable = ({ title, subtitle, plans = [] }: PricingTableProps)
         </div>
       </div>
     </section>
+    <QuickInquiryModal
+      isOpen={Boolean(selectedPlan)}
+      onClose={() => setSelectedPlan(null)}
+      title="Book Service"
+      contextInfo={selectedPlan || undefined}
+      submitLabel="Schedule Service"
+      blockType="PricingTable"
+    />
+    </>
   );
 };

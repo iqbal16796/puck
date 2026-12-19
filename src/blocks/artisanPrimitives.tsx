@@ -63,11 +63,15 @@ export function MagneticButton({
   as = "button",
   href,
   className = "",
+  onClick,
+  type,
 }: {
   children: React.ReactNode;
   as?: "button" | "a";
   href?: string;
   className?: string;
+  onClick?: () => void;
+  type?: "button" | "submit";
 }) {
   const ref = useRef<HTMLElement>(null);
   const [pos, setPos] = useState({ x: 0, y: 0 });
@@ -90,6 +94,8 @@ export function MagneticButton({
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ref={ref as any}
       href={href}
+      type={as === "button" ? type : undefined}
+      onClick={onClick}
       onMouseMove={handleMouse}
       onMouseLeave={() => setPos({ x: 0, y: 0 })}
       animate={{ x: pos.x, y: pos.y }}

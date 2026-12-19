@@ -23,7 +23,7 @@ export const GalleryGrid = ({ sectionTitle, items }: GalleryGridProps) => {
   };
 
   return (
-    <section className="grain w-full bg-[#170b13] py-24 px-6 text-white overflow-hidden">
+    <section id="gallery" className="grain w-full bg-[#170b13] py-24 px-6 text-white overflow-hidden">
       <div className="max-w-7xl mx-auto flex flex-col items-center gap-12">
         <RevealText className="flex flex-col items-center gap-4">
           <span className="eyebrow text-[#e8d0a0]">Portfolio</span>

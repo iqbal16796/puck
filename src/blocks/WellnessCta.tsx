@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { WellnessReveal, WellnessAtmosphere, WellnessMagnetic } from "./WellnessMotion";
+import { QuickInquiryModal } from "@/components/QuickInquiryModal";
 
 export interface WellnessCtaProps {
   eyebrow: string;
@@ -18,7 +19,10 @@ export const WellnessCta = ({
   buttonLabel,
   imageUrl,
 }: WellnessCtaProps) => {
+  const [modalOpen, setModalOpen] = useState(false);
+
   return (
+    <>
     <section className="relative overflow-hidden bg-stone-950 py-32 sm:py-48 text-center text-stone-100 min-h-[90vh] flex flex-col justify-center animate-wellnessBreathe" style={{ animationDuration: "12s" }}>
       <WellnessAtmosphere className="opacity-70" />
       
@@ -54,7 +58,11 @@ export const WellnessCta = ({
         </WellnessReveal>
 
         <WellnessReveal delay={900} direction="up" className="mt-20">
-          <WellnessMagnetic as="a" href="#join" className="group relative flex h-40 w-40 sm:h-56 sm:w-56 items-center justify-center rounded-full bg-stone-900 border border-stone-700/50 hover:bg-emerald-900/40 hover:border-emerald-500/50 transition-all duration-500 shadow-2xl hover:scale-110 cursor-pointer">
+          <WellnessMagnetic
+            as="button"
+            onClick={() => setModalOpen(true)}
+            className="group relative flex h-40 w-40 sm:h-56 sm:w-56 items-center justify-center rounded-full bg-stone-900 border border-stone-700/50 hover:bg-emerald-900/40 hover:border-emerald-500/50 transition-all duration-500 shadow-2xl hover:scale-110 cursor-pointer"
+          >
             <div className="absolute inset-0 rounded-full bg-emerald-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl" />
             <div className="flex flex-col items-center justify-center text-center gap-3">
               <span className="font-sans text-xs tracking-[0.2em] font-semibold text-stone-100 uppercase transition-colors group-hover:text-emerald-300">
@@ -70,5 +78,14 @@ export const WellnessCta = ({
         </WellnessReveal>
       </div>
     </section>
+    <QuickInquiryModal
+      isOpen={modalOpen}
+      onClose={() => setModalOpen(false)}
+      title={buttonLabel || "Join the Studio"}
+      subtitle="Reserve your intro pass or private session."
+      submitLabel="Request Membership"
+      blockType="WellnessCta"
+    />
+    </>
   );
 };

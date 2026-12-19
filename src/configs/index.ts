@@ -15,6 +15,7 @@ import { hotelConfig, defaultData as hotelDefaultData } from "./hotel.config";
 import { photographyConfig, defaultData as photographyDefaultData } from "./photography.config";
 import { interiorConfig, defaultData as interiorDefaultData } from "./interior.config";
 import { aiagencyConfig, defaultData as aiagencyDefaultData } from "./aiagency.config";
+import { techConfig, defaultData as techDefaultData } from "./tech.config";
 
 export const templateConfigs: Record<string, any> = {
   salon: salonConfig,
@@ -34,6 +35,7 @@ export const templateConfigs: Record<string, any> = {
   photography: photographyConfig,
   interior: interiorConfig,
   aiagency: aiagencyConfig,
+  tech: techConfig,
 };
 
 export const templateData: Record<string, any> = {
@@ -54,6 +56,7 @@ export const templateData: Record<string, any> = {
   photography: photographyDefaultData,
   interior: interiorDefaultData,
   aiagency: aiagencyDefaultData,
+  tech: techDefaultData,
 };
 
 /**

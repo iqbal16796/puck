@@ -1,12 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Check } from "lucide-react";
 import { Reveal } from "../animations/Reveal";
 import { Stagger, StaggerItem } from "../animations/Stagger";
 import { MagneticElement } from "../animations/MagneticElement";
 import { TiltCard } from "../animations/TiltCard";
 import { FloatingOrbs } from "../animations/FloatingOrbs";
+import { QuickInquiryModal } from "@/components/QuickInquiryModal";
 
 export interface PricingPlansProps {
   title: string;
@@ -23,7 +24,10 @@ export interface PricingPlansProps {
 }
 
 export const PricingPlans = ({ title, subtitle, plans }: PricingPlansProps) => {
+  const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
+
   return (
+    <>
     <section className="relative overflow-hidden bg-slate-950 py-24 sm:py-32 text-white">
       <FloatingOrbs />
       <div className="relative z-10 mx-auto max-w-7xl px-6">
@@ -65,7 +69,7 @@ export const PricingPlans = ({ title, subtitle, plans }: PricingPlansProps) => {
                     ))}
                   </ul>
 
-                  <MagneticElement as="a" href="#checkout" intensity={plan.isPopular ? 0.2 : 0}>
+                  <MagneticElement as="button" type="button" onClick={() => setSelectedPlan(`${plan.name} — ${plan.price} ${plan.period}`)} intensity={plan.isPopular ? 0.2 : 0}>
                     <div className={`w-full rounded-xl py-3 text-center text-sm font-bold transition-all ${
                       plan.isPopular
                         ? "bg-blue-600 text-white hover:bg-blue-500 hover:shadow-[0_0_20px_rgba(59,130,246,0.4)]"
@@ -81,5 +85,14 @@ export const PricingPlans = ({ title, subtitle, plans }: PricingPlansProps) => {
         </Stagger>
       </div>
     </section>
+    <QuickInquiryModal
+      isOpen={Boolean(selectedPlan)}
+      onClose={() => setSelectedPlan(null)}
+      title="Enroll in Plan"
+      contextInfo={selectedPlan || undefined}
+      submitLabel="Continue Enrollment"
+      blockType="PricingPlans"
+    />
+    </>
   );
 };

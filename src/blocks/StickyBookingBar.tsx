@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { QuickInquiryModal } from "@/components/QuickInquiryModal";
 
 export type StickyBookingBarProps = {
   statusText: string;
@@ -9,6 +10,7 @@ export type StickyBookingBarProps = {
 
 export const StickyBookingBar = ({ statusText, buttonText }: StickyBookingBarProps) => {
   const [isVisible, setIsVisible] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
     // Show the bar after scrolling down a bit
@@ -27,6 +29,7 @@ export const StickyBookingBar = ({ statusText, buttonText }: StickyBookingBarPro
   }, []);
 
   return (
+    <>
     <AnimatePresence>
       {isVisible && (
         <motion.div
@@ -46,6 +49,8 @@ export const StickyBookingBar = ({ statusText, buttonText }: StickyBookingBarPro
             </div>
             
             <motion.button
+              type="button"
+              onClick={() => setModalOpen(true)}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="bg-rose-600 hover:bg-rose-500 text-white px-6 py-2.5 rounded-full font-medium transition-colors shadow-[0_0_15px_rgba(225,29,72,0.3)]"
@@ -56,5 +61,14 @@ export const StickyBookingBar = ({ statusText, buttonText }: StickyBookingBarPro
         </motion.div>
       )}
     </AnimatePresence>
+    <QuickInquiryModal
+      isOpen={modalOpen}
+      onClose={() => setModalOpen(false)}
+      title={buttonText || "Book Now"}
+      subtitle={statusText}
+      submitLabel="Confirm"
+      blockType="StickyBookingBar"
+    />
+    </>
   );
 };

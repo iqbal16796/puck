@@ -46,7 +46,7 @@ export const LookbookHero = ({
 
         <MonoMagnetic
           as="a"
-          href="#"
+          href="#collection"
           strength={0.2}
           ariaLabel={buttonText}
           className="relative overflow-hidden border border-white/70 px-10 py-4 uppercase tracking-[0.25em] text-xs font-medium text-white transition-colors duration-700 hover:bg-white hover:text-black"

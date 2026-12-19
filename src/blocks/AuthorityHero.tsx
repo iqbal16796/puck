@@ -47,7 +47,8 @@ export const AuthorityHero = ({ headline, subheadline, buttonText, imageUrl }: A
           {subheadline}
         </motion.p>
 
-        <motion.button
+        <motion.a
+          href="#contact"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.65, ease: EASE }}
@@ -60,7 +61,7 @@ export const AuthorityHero = ({ headline, subheadline, buttonText, imageUrl }: A
           className="self-start px-10 py-4 bg-transparent border border-[#b89a5e]/60 text-[#f3eee3] font-semibold tracking-[0.2em] uppercase text-sm"
         >
           {buttonText}
-        </motion.button>
+        </motion.a>
       </div>
 
       {/* Right Image Content */}

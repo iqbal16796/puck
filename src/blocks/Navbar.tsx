@@ -1,7 +1,8 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { MirrorSheenButton } from "./salonPrimitives";
+import { QuickInquiryModal } from "@/components/QuickInquiryModal";
 
 export type NavbarProps = {
   logoText: string;
@@ -10,7 +11,10 @@ export type NavbarProps = {
 };
 
 export const Navbar = ({ logoText, navLinks, ctaText }: NavbarProps) => {
+  const [modalOpen, setModalOpen] = useState(false);
+
   return (
+    <>
     <motion.header
       initial={{ y: -100 }}
       animate={{ y: 0 }}
@@ -44,9 +48,18 @@ export const Navbar = ({ logoText, navLinks, ctaText }: NavbarProps) => {
 
         {/* CTA Button */}
         <div className="flex-shrink-0">
-          <MirrorSheenButton size="sm">{ctaText}</MirrorSheenButton>
+          <MirrorSheenButton size="sm" onClick={() => setModalOpen(true)}>{ctaText}</MirrorSheenButton>
         </div>
       </div>
     </motion.header>
+    <QuickInquiryModal
+      isOpen={modalOpen}
+      onClose={() => setModalOpen(false)}
+      title={ctaText || "Book Now"}
+      subtitle={`Schedule your visit with ${logoText}.`}
+      submitLabel="Confirm Booking"
+      blockType="Navbar"
+    />
+    </>
   );
 };

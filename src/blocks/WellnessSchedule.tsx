@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { WellnessReveal, WellnessMagnetic } from "./WellnessMotion";
+import { QuickInquiryModal } from "@/components/QuickInquiryModal";
 
 export interface WellnessScheduleProps {
   eyebrow: string;
@@ -20,9 +21,11 @@ export const WellnessSchedule = ({
   classes,
 }: WellnessScheduleProps) => {
   const [selectedDay, setSelectedDay] = useState(0);
+  const [selectedClass, setSelectedClass] = useState<string | null>(null);
   const days = ["MON", "TUE", "WED", "THU", "FRI"];
 
   return (
+    <>
     <section className="bg-stone-950 py-32 text-stone-50 overflow-hidden">
       <div className="mx-auto max-w-7xl px-6">
         
@@ -64,6 +67,7 @@ export const WellnessSchedule = ({
               {classes.map((cls, idx) => (
                 <div 
                   key={idx} 
+                  onClick={() => setSelectedClass(`${days[selectedDay]} · ${cls.time} — ${cls.title} with ${cls.instructor}`)}
                   className="group relative flex items-center py-8 border-b border-stone-800/50 hover:bg-stone-900/50 transition-colors cursor-pointer px-4 -mx-4 rounded-2xl"
                 >
                   {/* Hover accent line */}
@@ -93,7 +97,7 @@ export const WellnessSchedule = ({
                   </div>
 
                   <div className="flex-1 flex justify-end">
-                    <WellnessMagnetic>
+                    <WellnessMagnetic as="button" type="button">
                       <div className="h-12 w-12 rounded-full border border-stone-700 flex items-center justify-center text-stone-500 group-hover:border-emerald-500 group-hover:bg-emerald-500 group-hover:text-stone-950 transition-all duration-300 -rotate-45 group-hover:rotate-0">
                         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                           <path d="M1 7H13M13 7L7 1M13 7L7 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -118,5 +122,14 @@ export const WellnessSchedule = ({
         }
       `}</style>
     </section>
+    <QuickInquiryModal
+      isOpen={Boolean(selectedClass)}
+      onClose={() => setSelectedClass(null)}
+      title="Reserve Class"
+      contextInfo={selectedClass || undefined}
+      submitLabel="Confirm Spot"
+      blockType="WellnessSchedule"
+    />
+    </>
   );
 };

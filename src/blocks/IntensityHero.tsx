@@ -1,8 +1,9 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import { motion, type Variants } from "framer-motion";
 import { ChevronRight, ArrowDown } from "lucide-react";
 import { RevealText } from "./artisanPrimitives";
+import { QuickInquiryModal } from "@/components/QuickInquiryModal";
 
 export type IntensityHeroProps = {
   headline: string;
@@ -39,8 +40,10 @@ const word: Variants = {
 
 export const IntensityHero = ({ headline, subheadline, buttonText, backgroundImageUrl }: IntensityHeroProps) => {
   const words = (headline || "").split(" ");
+  const [modalOpen, setModalOpen] = useState(false);
 
   return (
+    <>
     <section className="grain relative w-full min-h-screen flex items-center justify-center overflow-hidden bg-zinc-950">
       {/* Ken-burns background photo, desaturated and dialed to near-monochrome */}
       <motion.div
@@ -108,6 +111,8 @@ export const IntensityHero = ({ headline, subheadline, buttonText, backgroundIma
           transition={{ delay: 1.1, duration: 0.5 }}
         >
           <motion.button
+            type="button"
+            onClick={() => setModalOpen(true)}
             animate={{
               scale: [1, 1.05, 1, 1.03, 1],
               boxShadow: [
@@ -150,5 +155,14 @@ export const IntensityHero = ({ headline, subheadline, buttonText, backgroundIma
       />
       <div className="absolute -bottom-11 left-0 w-full h-14 bg-zinc-900 -rotate-2 z-10" />
     </section>
+    <QuickInquiryModal
+      isOpen={modalOpen}
+      onClose={() => setModalOpen(false)}
+      title={buttonText || "Start Your Trial"}
+      subtitle="Claim your intro pass and book your first session."
+      submitLabel="Claim Pass"
+      blockType="IntensityHero"
+    />
+    </>
   );
 };

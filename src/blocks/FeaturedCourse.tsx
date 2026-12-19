@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Reveal } from "../animations/Reveal";
 import { MagneticElement } from "../animations/MagneticElement";
 import { ArrowRight, Star } from "lucide-react";
+import { QuickInquiryModal } from "@/components/QuickInquiryModal";
 
 export interface FeaturedCourseProps {
   badge: string;
@@ -23,7 +24,10 @@ export const FeaturedCourse = ({
   ctaText,
   stats,
 }: FeaturedCourseProps) => {
+  const [modalOpen, setModalOpen] = useState(false);
+
   return (
+    <>
     <section className="py-24 sm:py-32 bg-slate-950 overflow-hidden relative">
       <div className="absolute inset-0 bg-blue-900/10" />
       <div className="absolute -top-40 -right-40 w-96 h-96 bg-blue-600/30 blur-[100px] rounded-full pointer-events-none" />
@@ -58,7 +62,7 @@ export const FeaturedCourse = ({
             </Reveal>
             <Reveal delay={0.4}>
               <div className="mt-10">
-                <MagneticElement as="a" href="#enroll" intensity={0.15}>
+                <MagneticElement as="button" type="button" onClick={() => setModalOpen(true)} intensity={0.15}>
                   <div className="group inline-flex items-center justify-center gap-3 rounded-2xl bg-white px-7 py-4 font-bold text-slate-950 transition-all hover:bg-blue-50">
                     {ctaText}
                     <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
@@ -81,5 +85,14 @@ export const FeaturedCourse = ({
         </div>
       </div>
     </section>
+    <QuickInquiryModal
+      isOpen={modalOpen}
+      onClose={() => setModalOpen(false)}
+      title={ctaText || "Enroll in Course"}
+      contextInfo={title}
+      submitLabel="Request Syllabus & Spot"
+      blockType="FeaturedCourse"
+    />
+    </>
   );
 };

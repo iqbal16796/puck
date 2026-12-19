@@ -25,7 +25,7 @@ export const TeamSection = ({ sectionTitle, members }: TeamSectionProps) => {
   };
 
   return (
-    <section className="w-full bg-[#170b13] py-24 px-6 text-white">
+    <section id="team" className="w-full bg-[#170b13] py-24 px-6 text-white">
       <div className="max-w-6xl mx-auto flex flex-col items-center gap-16">
         <RevealText className="flex flex-col items-center gap-4">
           <span className="eyebrow text-[#e8d0a0]">The Artists</span>

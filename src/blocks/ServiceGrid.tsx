@@ -1,8 +1,9 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Droplet, Wrench, ThermometerSun, ShieldCheck } from "lucide-react";
 import { CrispIn } from "./plumberPrimitives";
+import { QuickInquiryModal } from "@/components/QuickInquiryModal";
 
 export type ServiceGridProps = {
   title: string;
@@ -18,7 +19,10 @@ const iconMap: Record<string, React.ReactNode> = {
 };
 
 export const ServiceGrid = ({ title, subtitle, services = [] }: ServiceGridProps) => {
+  const [selectedService, setSelectedService] = useState<string | null>(null);
+
   return (
+    <>
     <section className="grain py-24 bg-slate-950 w-full relative overflow-hidden">
       <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-orange-600/[0.06] rounded-full blur-[120px] pointer-events-none -translate-y-1/2 translate-x-1/3" />
 
@@ -52,9 +56,16 @@ export const ServiceGrid = ({ title, subtitle, services = [] }: ServiceGridProps
               </div>
               <div>
                 <h3 className="text-xl font-bold text-white mb-3 tracking-tight">{service.title}</h3>
-                <p className="text-slate-400 leading-relaxed">
+                <p className="text-slate-400 leading-relaxed mb-5">
                   {service.description}
                 </p>
+                <button
+                  type="button"
+                  onClick={() => setSelectedService(service.title)}
+                  className="text-xs font-bold uppercase tracking-widest text-orange-400 hover:text-orange-300"
+                >
+                  Request Service →
+                </button>
               </div>
               <div className="absolute bottom-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-orange-500/0 group-hover:via-orange-500/60 to-transparent transition-colors duration-300" />
             </motion.div>
@@ -62,5 +73,14 @@ export const ServiceGrid = ({ title, subtitle, services = [] }: ServiceGridProps
         </div>
       </div>
     </section>
+    <QuickInquiryModal
+      isOpen={Boolean(selectedService)}
+      onClose={() => setSelectedService(null)}
+      title="Request Service"
+      contextInfo={selectedService || undefined}
+      submitLabel="Schedule Technician"
+      blockType="ServiceGrid"
+    />
+    </>
   );
 };

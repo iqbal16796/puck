@@ -44,7 +44,9 @@ All configs are registered in **`src/configs/index.ts`**:
 
 ```
 templateConfigs = { salon, bakery, plumber, education, gym, lawyer,
-                     restaurant, portfolio, clothing, ayurvedic, craft }
+                     restaurant, portfolio, clothing, ayurvedic, craft,
+                     wellness, realestate, hotel, photography, interior,
+                     aiagency, tech }
 ```
 
 `getTemplateConfig(templateId, puckData)` is the single lookup function
@@ -116,11 +118,13 @@ dashboard):
 
 | Route | Purpose |
 |---|---|
-| `save-site` | Upsert `sites` by `site_name`. Draft autosaves never flip a published site back to private — only an explicit `publish: true` does. Also writes a `site_versions` snapshot. |
+| `save-site` | Upsert `sites` by `site_name`, associate owner if signed in (or optionally create/magic-link account on publish), and write a `site_versions` snapshot. |
+| `sites` / `sites/[siteId]` | List sites owned by the current user (or local browser drafts), toggle publish state, rename, or delete sites. |
+| `submit-form` | Persist and retrieve visitor form leads/bookings (`site_submissions`) for published templates. |
 | `site-versions` | List lightweight version history (`?siteId=`), or fetch one full snapshot (`?siteId=&versionId=`) for the editor's restore flow. |
 | `remix-site` | Clones a **published** site's `puck_data` into a new row under a generated name, as a new private draft. Pure DB copy, no AI. |
 | `upload-image` | Backs `ImageUploadField`, the shared `"custom"` Puck field used across templates for image props. |
-| `generate-content` | Groq-backed AI content generation. **Currently orphaned** — not called from any component as of this writing; check before assuming it's wired up. |
+| `generate-content` | Groq-backed AI content generation wired to the editor's **AI Draft** modal. |
 | `get-site` | Reads from a local `database.json` file, not Supabase. **Legacy/unused** — no current page calls it. Don't treat `database.json` as the source of truth; Supabase is. |
 
 ## Directory map

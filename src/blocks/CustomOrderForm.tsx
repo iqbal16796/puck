@@ -1,6 +1,9 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
+import { submitSiteForm } from "@/lib/submitSiteForm";
+import { useSiteOrder } from "@/components/SiteOrderProvider";
 
 export type CustomOrderFormProps = {
   title: string;
@@ -8,8 +11,46 @@ export type CustomOrderFormProps = {
 };
 
 export const CustomOrderForm = ({ title, description }: CustomOrderFormProps) => {
+  const order = useSiteOrder();
+  const [name, setName] = useState("");
+  const [details, setDetails] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() && !details.trim()) return;
+    setSubmitting(true);
+    try {
+      await submitSiteForm({
+        blockType: "CustomOrderForm",
+        name: name.trim(),
+        payload: { request: details.trim() },
+      });
+      const waUrl = order?.buildWhatsAppUrl(
+        `Custom Order Request from ${name.trim() || "Guest"}:\n${details.trim()}`
+      );
+      toast.success("Request sent!", {
+        description: `Thanks ${name || "friend"} — we'll reply within a day.`,
+        ...(waUrl
+          ? {
+              action: {
+                label: "Send on WhatsApp",
+                onClick: () => window.open(waUrl, "_blank", "noopener,noreferrer"),
+              },
+            }
+          : {}),
+      });
+      setName("");
+      setDetails("");
+    } catch {
+      toast.error("Could not send request. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
-    <section className="py-32 bg-stone-950 w-full flex justify-center px-6 relative overflow-hidden">
+    <section id="order" className="py-32 bg-stone-950 w-full flex justify-center px-6 relative overflow-hidden">
       {/* Auroras */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden mix-blend-screen opacity-20 z-0">
         <div className="aurora aurora-1 absolute top-0 left-1/4 h-[50vw] w-[50vw] rounded-full bg-amber-500/30 blur-[120px] animate-drift" />
@@ -31,11 +72,14 @@ export const CustomOrderForm = ({ title, description }: CustomOrderFormProps) =>
           </h2>
           <p className="text-amber-100/60 mb-12 font-serif text-lg leading-loose">{description}</p>
 
-          <form className="flex flex-col gap-10 font-sans" onSubmit={(e) => e.preventDefault()}>
+          <form className="flex flex-col gap-10 font-sans" onSubmit={handleSubmit}>
             <div className="flex flex-col relative group">
               <label className="text-sm tracking-widest uppercase text-amber-500/80 mb-2 font-bold group-focus-within:text-amber-400 transition-colors">Your Name</label>
               <input 
                 type="text" 
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
                 className="w-full bg-stone-950/50 border border-stone-800 rounded-xl focus:border-amber-500/50 outline-none text-xl text-amber-50 px-4 py-3 transition-all focus:shadow-[0_0_15px_rgba(245,158,11,0.2)]"
               />
             </div>
@@ -44,16 +88,21 @@ export const CustomOrderForm = ({ title, description }: CustomOrderFormProps) =>
               <label className="text-sm tracking-widest uppercase text-amber-500/80 mb-2 font-bold group-focus-within:text-amber-400 transition-colors">What would you like us to bake?</label>
               <textarea 
                 rows={4}
+                required
+                value={details}
+                onChange={(e) => setDetails(e.target.value)}
                 className="w-full bg-stone-950/50 border border-stone-800 rounded-xl focus:border-amber-500/50 outline-none text-xl text-amber-50 px-4 py-3 transition-all resize-none focus:shadow-[0_0_15px_rgba(245,158,11,0.2)]"
               />
             </div>
 
             <motion.button
+              type="submit"
+              disabled={submitting}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              className="mt-4 w-full bg-amber-600 hover:bg-amber-500 text-stone-950 px-8 py-4 font-bold uppercase tracking-widest rounded-xl shadow-[0_0_20px_rgba(217,119,6,0.3)] transition-all"
+              className="mt-4 w-full bg-amber-600 hover:bg-amber-500 text-stone-950 px-8 py-4 font-bold uppercase tracking-widest rounded-xl shadow-[0_0_20px_rgba(217,119,6,0.3)] transition-all disabled:opacity-60"
             >
-              Send Request
+              {submitting ? "Sending..." : "Send Request"}
             </motion.button>
           </form>
         </div>

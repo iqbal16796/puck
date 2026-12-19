@@ -45,6 +45,7 @@ export const restaurantConfig: Config<Props> = {
     MenuSection: {
       fields: {
         title: { type: "text" },
+        whatsappNumber: { type: "text" },
         categories: {
           type: "array",
           arrayFields: { value: { type: "text" } },
@@ -123,7 +124,7 @@ export const restaurantConfig: Config<Props> = {
     AtmosphereGallery: {
       fields: {
         title: { type: "text" },
-        images: { type: "array", arrayFields: { url: { type: "text" } } }
+        images: { type: "array", arrayFields: { url: { type: "custom", render: ImageUploadField } } }
       },
       defaultProps: {
         title: "The Atmosphere",

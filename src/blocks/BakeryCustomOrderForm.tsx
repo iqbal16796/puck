@@ -4,6 +4,8 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { Auroras, MagneticButton } from "./artisanPrimitives";
+import { submitSiteForm } from "@/lib/submitSiteForm";
+import { useSiteOrder } from "@/components/SiteOrderProvider";
 
 export type CustomOrderFormProps = {
   title: string;
@@ -11,8 +13,10 @@ export type CustomOrderFormProps = {
 };
 
 export const CustomOrderForm = ({ title, description }: CustomOrderFormProps) => {
+  const order = useSiteOrder();
   const [name, setName] = useState("");
   const [request, setRequest] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   return (
     <section
@@ -39,13 +43,37 @@ export const CustomOrderForm = ({ title, description }: CustomOrderFormProps) =>
 
           <form
             className="flex flex-col gap-8"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              toast.success("Request sent", {
-                description: `Thanks ${name || "friend"} — we'll reply within a day.`,
-              });
-              setName("");
-              setRequest("");
+              if (!name.trim() && !request.trim()) return;
+              setSubmitting(true);
+              try {
+                await submitSiteForm({
+                  blockType: "BakeryCustomOrderForm",
+                  name: name.trim(),
+                  payload: { request: request.trim() },
+                });
+                const waUrl = order?.buildWhatsAppUrl(
+                  `Custom Bakery Request from ${name.trim() || "Guest"}:\n${request.trim()}`
+                );
+                toast.success("Request sent", {
+                  description: `Thanks ${name || "friend"} — we'll reply within a day.`,
+                  ...(waUrl
+                    ? {
+                        action: {
+                          label: "Send on WhatsApp",
+                          onClick: () => window.open(waUrl, "_blank", "noopener,noreferrer"),
+                        },
+                      }
+                    : {}),
+                });
+                setName("");
+                setRequest("");
+              } catch {
+                toast.error("Could not send request. Please try again.");
+              } finally {
+                setSubmitting(false);
+              }
             }}
           >
             <div className="group flex flex-col">
@@ -79,8 +107,8 @@ export const CustomOrderForm = ({ title, description }: CustomOrderFormProps) =>
               />
             </div>
 
-            <MagneticButton className="mt-2 w-full justify-center uppercase tracking-[0.2em]">
-              Send Request
+            <MagneticButton type="submit" className="mt-2 w-full justify-center uppercase tracking-[0.2em]">
+              {submitting ? "Sending..." : "Send Request"}
             </MagneticButton>
           </form>
         </div>

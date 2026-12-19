@@ -12,6 +12,7 @@ export function ImageUploadField<Value extends string | undefined>({ value, onCh
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [previewFailed, setPreviewFailed] = useState(false);
   const [mode, setMode] = useState<"preview" | "url">("preview");
 
   async function handleFile(file: File) {
@@ -61,15 +62,24 @@ export function ImageUploadField<Value extends string | undefined>({ value, onCh
       {/* Preview */}
       {value && (
         <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-zinc-100 border border-zinc-200 group">
-          <img
-            src={value}
-            alt="Preview"
-            className="w-full h-full object-cover"
-            onError={(e) => (e.currentTarget.style.display = "none")}
-          />
+          {!previewFailed ? (
+            <img
+              src={value}
+              alt="Preview"
+              className="w-full h-full object-cover"
+              onError={() => setPreviewFailed(true)}
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center px-3 text-center text-[11px] text-amber-700 bg-amber-50">
+              Preview blocked or invalid image URL — try uploading the file or using a direct image link.
+            </div>
+          )}
           <button
             type="button"
-            onClick={() => onChange("" as Value)}
+            onClick={() => {
+              setPreviewFailed(false);
+              onChange("" as Value);
+            }}
             className="absolute top-1.5 right-1.5 bg-black/60 hover:bg-black/80 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
             title="Remove image"
           >
@@ -130,11 +140,14 @@ export function ImageUploadField<Value extends string | undefined>({ value, onCh
           <ImageIcon size={13} className="text-zinc-400 shrink-0" />
           <input
             id={id}
-            type="url"
+            type="text"
             value={value ?? ""}
-            onChange={(e) => onChange(e.target.value as Value)}
+            onChange={(e) => {
+              setPreviewFailed(false);
+              onChange(e.target.value as Value);
+            }}
             placeholder="https://example.com/image.jpg"
-            className="w-full text-xs border border-zinc-200 rounded px-2 py-1.5 outline-none focus:border-zinc-400 bg-white"
+            className="w-full text-xs border border-zinc-200 rounded px-2 py-1.5 outline-none focus:border-zinc-400 bg-white text-zinc-900"
           />
         </div>
       )}

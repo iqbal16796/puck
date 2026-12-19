@@ -45,6 +45,7 @@ function getRect(selector: string | null): Rect | null {
   const el = document.querySelector(selector);
   if (!el) return null;
   const r = el.getBoundingClientRect();
+  if (r.width < 10 || r.height < 10) return null;
   return { top: r.top, left: r.left, width: r.width, height: r.height };
 }
 
@@ -124,19 +125,16 @@ export const EditorOnboarding = () => {
       }
     : null;
 
-  const TOOLTIP_W = 340;
+  const TOOLTIP_W = typeof window !== "undefined" ? Math.min(340, window.innerWidth - 24) : 340;
   const TOOLTIP_H = 220; // approximate height for clearance calc
-  const MARGIN = 16;
+  const MARGIN = 12;
 
   // Smart positioning: prefer beside the panel, fall back to below/above
   function calcTooltipStyle(): React.CSSProperties {
     if (!hole) {
       return {
-        position: "fixed",
-        top: "50%",
-        left: "50%",
-        transform: "translate(-50%, -50%)",
-        width: 420,
+        width: "100%",
+        maxWidth: 420,
       };
     }
 
@@ -226,6 +224,7 @@ export const EditorOnboarding = () => {
       </svg>
 
       {/* Tooltip card */}
+      <div className={!hole ? "fixed inset-0 flex items-center justify-center p-4 pointer-events-none" : "contents"}>
       <AnimatePresence mode="wait">
         <motion.div
           key={currentStep}
@@ -291,6 +290,7 @@ export const EditorOnboarding = () => {
           </div>
         </motion.div>
       </AnimatePresence>
+      </div>
     </div>
   );
 };

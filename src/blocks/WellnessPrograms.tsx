@@ -19,7 +19,7 @@ export const WellnessPrograms = ({ programs }: WellnessProgramsProps) => {
   if (!programs || programs.length === 0) return null;
 
   return (
-    <section className="bg-stone-50 py-32 overflow-hidden">
+    <section id="explore" className="bg-stone-50 py-32 overflow-hidden">
       <div className="mx-auto max-w-[1400px] px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
           

@@ -1,8 +1,9 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Activity, Flame } from "lucide-react";
 import { RevealText } from "./artisanPrimitives";
+import { QuickInquiryModal } from "@/components/QuickInquiryModal";
 
 export type TrainerProfilesProps = {
   title: string;
@@ -10,7 +11,10 @@ export type TrainerProfilesProps = {
 };
 
 export const TrainerProfiles = ({ title, trainers = [] }: TrainerProfilesProps) => {
+  const [selectedTrainer, setSelectedTrainer] = useState<string | null>(null);
+
   return (
+    <>
     <section className="py-24 bg-zinc-900 w-full">
       <div className="max-w-7xl mx-auto px-6">
         <RevealText>
@@ -49,8 +53,22 @@ export const TrainerProfiles = ({ title, trainers = [] }: TrainerProfilesProps) 
               <div className="absolute bottom-0 left-0 w-full p-8 translate-y-full group-hover:translate-y-0 transition-transform duration-500 z-20 flex flex-col gap-4 border-t-2 border-red-600/0 group-hover:border-red-600">
                 <p className="text-zinc-300 italic font-medium">&ldquo;{trainer.quote}&rdquo;</p>
                 <div className="flex items-center gap-4 text-lime-400">
-                  <a href="#" className="hover:text-white transition-colors"><Activity size={24} /></a>
-                  <a href="#" className="hover:text-white transition-colors"><Flame size={24} /></a>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTrainer(`${trainer.name} (${trainer.specialty})`)}
+                    aria-label={`Book training with ${trainer.name}`}
+                    className="hover:text-white transition-colors"
+                  >
+                    <Activity size={24} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTrainer(`${trainer.name} — High Intensity Session`)}
+                    aria-label={`Book session with ${trainer.name}`}
+                    className="hover:text-white transition-colors"
+                  >
+                    <Flame size={24} />
+                  </button>
                 </div>
               </div>
             </motion.div>
@@ -58,5 +76,14 @@ export const TrainerProfiles = ({ title, trainers = [] }: TrainerProfilesProps) 
         </div>
       </div>
     </section>
+    <QuickInquiryModal
+      isOpen={Boolean(selectedTrainer)}
+      onClose={() => setSelectedTrainer(null)}
+      title="Book a Trainer"
+      contextInfo={selectedTrainer || undefined}
+      submitLabel="Request Session"
+      blockType="TrainerProfiles"
+    />
+    </>
   );
 };

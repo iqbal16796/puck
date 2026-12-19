@@ -32,7 +32,7 @@ export default async function PreviewSitePage({ params }: { params: Promise<{ si
   const config = getTemplateConfig(site.template_id, site.puck_data);
 
   return (
-    <MagicSiteRenderer templateId={site.template_id}>
+    <MagicSiteRenderer templateId={site.template_id} puckData={site.puck_data}>
       <Render config={config} data={site.puck_data} />
     </MagicSiteRenderer>
   );

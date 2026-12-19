@@ -26,6 +26,8 @@ export function MonoMagnetic({
   className = "",
   strength = 0.25,
   ariaLabel,
+  onClick,
+  type,
 }: {
   children: React.ReactNode;
   as?: "button" | "a";
@@ -33,6 +35,8 @@ export function MonoMagnetic({
   className?: string;
   strength?: number;
   ariaLabel?: string;
+  onClick?: () => void;
+  type?: "button" | "submit";
 }) {
   const ref = useRef<HTMLElement>(null);
   const [pos, setPos] = useState({ x: 0, y: 0 });
@@ -55,6 +59,8 @@ export function MonoMagnetic({
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ref={ref as any}
       href={href}
+      type={as === "button" ? type : undefined}
+      onClick={onClick}
       aria-label={ariaLabel}
       onMouseMove={handleMouse}
       onMouseLeave={() => setPos({ x: 0, y: 0 })}

@@ -19,7 +19,7 @@ export default async function PublicSitePage({ params }: { params: Promise<{ sit
   // 2. Fetch the site data based on the URL parameter
   const { data: site } = await supabase
     .from("sites")
-    .select("puck_data, template_id, is_published")
+    .select("puck_data, template_id, is_published, is_paid")
     .eq("site_name", siteId)
     .single();
 
@@ -34,10 +34,10 @@ export default async function PublicSitePage({ params }: { params: Promise<{ sit
 
   return (
     <>
-      <MagicSiteRenderer templateId={site.template_id}>
+      <MagicSiteRenderer templateId={site.template_id} puckData={site.puck_data}>
         <Render config={config} data={site.puck_data} />
       </MagicSiteRenderer>
-      <ExportButton siteId={siteId} />
+      <ExportButton siteId={siteId} initialIsPaid={Boolean(site.is_paid)} />
       <RemixButton siteId={siteId} />
     </>
   );

@@ -2,6 +2,8 @@
 import React, { useRef, useState } from "react";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import { ArrowRight, Camera, MessageCircle, Briefcase, Users } from "lucide-react";
+import { toast } from "sonner";
+import { submitSiteForm } from "@/lib/submitSiteForm";
 
 export type MegaFooterProps = {
   brandName: string;
@@ -49,6 +51,8 @@ const MagneticButton = ({ children, href }: { children: React.ReactNode, href: s
 
 export const MegaFooter = ({ brandName, newsletterHeadline, socialLinks = [] }: MegaFooterProps) => {
   const container = useRef<HTMLDivElement>(null);
+  const [email, setEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const { scrollYProgress } = useScroll({
     target: container,
     offset: ["start end", "end end"]
@@ -56,6 +60,21 @@ export const MegaFooter = ({ brandName, newsletterHeadline, socialLinks = [] }: 
 
   // Parallax effect for the massive brand name
   const y = useTransform(scrollYProgress, [0, 1], [-200, 0]);
+
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setSubmitting(true);
+    try {
+      await submitSiteForm({ blockType: "MegaFooter", email: email.trim() });
+      toast.success("Subscribed!", { description: `Thanks for joining ${brandName}.` });
+      setEmail("");
+    } catch {
+      toast.error("Subscription failed. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <footer ref={container} className="relative w-full h-[100vh] bg-black text-white overflow-hidden flex flex-col justify-between pt-24">
@@ -67,16 +86,27 @@ export const MegaFooter = ({ brandName, newsletterHeadline, socialLinks = [] }: 
           <h3 className="text-3xl md:text-5xl font-light mb-8 max-w-lg leading-tight">
             {newsletterHeadline}
           </h3>
-          <div className="flex border-b border-white/30 pb-4 max-w-md group focus-within:border-white transition-colors">
+          <form
+            onSubmit={handleSubscribe}
+            className="flex border-b border-white/30 pb-4 max-w-md group focus-within:border-white transition-colors"
+          >
             <input 
               type="email" 
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               placeholder="Email Address" 
               className="bg-transparent w-full outline-none text-lg placeholder:text-white/40"
             />
-            <button className="text-white hover:text-white/70 transition-colors group-focus-within:translate-x-2 duration-300">
+            <button
+              type="submit"
+              disabled={submitting}
+              aria-label="Subscribe"
+              className="text-white hover:text-white/70 transition-colors group-focus-within:translate-x-2 duration-300 disabled:opacity-50"
+            >
               <ArrowRight size={24} />
             </button>
-          </div>
+          </form>
         </div>
 
         {/* Socials */}

@@ -1,8 +1,9 @@
 "use client";
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { SalonAuroras, MirrorSheenButton, SalonKineticHeadline, VanityLights } from "./salonPrimitives";
 import { RevealText } from "./artisanPrimitives";
+import { QuickInquiryModal } from "@/components/QuickInquiryModal";
 
 export type SalonHeroProps = {
   backgroundImageUrl?: string;
@@ -22,9 +23,11 @@ export const SalonHero = ({
   subheadline,
   buttonText,
   secondaryButtonText,
+  secondaryButtonLink,
   badgeText,
 }: SalonHeroProps) => {
   const ref = useRef(null);
+  const [modalOpen, setModalOpen] = useState(false);
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end start"],
@@ -34,6 +37,7 @@ export const SalonHero = ({
   const backgroundY = useTransform(scrollYProgress, [0, 1], ["0%", "50%"]);
 
   return (
+    <>
     <motion.section
       ref={ref}
       initial={{ opacity: 0 }}
@@ -115,13 +119,24 @@ export const SalonHero = ({
           className="flex flex-wrap items-center justify-center gap-4 pt-4 w-full"
         >
           {/* Restored your custom shiny buttons */}
-          <MirrorSheenButton>{buttonText}</MirrorSheenButton>
+          <MirrorSheenButton onClick={() => setModalOpen(true)}>{buttonText}</MirrorSheenButton>
 
           {secondaryButtonText && (
-            <MirrorSheenButton variant="ghost">{secondaryButtonText}</MirrorSheenButton>
+            <MirrorSheenButton as="a" href={secondaryButtonLink || "#services"} variant="ghost">
+              {secondaryButtonText}
+            </MirrorSheenButton>
           )}
         </motion.div>
       </motion.div>
     </motion.section>
+    <QuickInquiryModal
+      isOpen={modalOpen}
+      onClose={() => setModalOpen(false)}
+      title={buttonText || "Book Appointment"}
+      subtitle="Choose your preferred service and time."
+      submitLabel="Request Appointment"
+      blockType="SalonHero"
+    />
+    </>
   );
 };

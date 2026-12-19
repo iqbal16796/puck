@@ -1,8 +1,9 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
 import { RevealText } from "./artisanPrimitives";
+import { QuickInquiryModal } from "@/components/QuickInquiryModal";
 
 export type MembershipTiersProps = {
   title: string;
@@ -11,7 +12,10 @@ export type MembershipTiersProps = {
 };
 
 export const MembershipTiers = ({ title, subtitle, tiers = [] }: MembershipTiersProps) => {
+  const [selectedTier, setSelectedTier] = useState<string | null>(null);
+
   return (
+    <>
     <section className="py-24 bg-zinc-950 w-full font-sans text-white relative overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-red-950/25 via-zinc-950 to-zinc-950" />
       <div className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 h-[40vw] w-[60vw] rounded-full bg-red-600/10 blur-[150px] mix-blend-screen" aria-hidden />
@@ -66,6 +70,8 @@ export const MembershipTiers = ({ title, subtitle, tiers = [] }: MembershipTiers
 
               {tier.isPopular ? (
                 <motion.button
+                  type="button"
+                  onClick={() => setSelectedTier(`${tier.name} — ${tier.price}/${tier.period}`)}
                   animate={{
                     scale: [1, 1.04, 1, 1.03, 1],
                     boxShadow: [
@@ -82,7 +88,11 @@ export const MembershipTiers = ({ title, subtitle, tiers = [] }: MembershipTiers
                   Join Now
                 </motion.button>
               ) : (
-                <button className="w-full py-4 font-black uppercase tracking-widest text-lg transition-all skew-x-[-5deg] bg-zinc-800 text-white hover:bg-zinc-700">
+                <button
+                  type="button"
+                  onClick={() => setSelectedTier(`${tier.name} — ${tier.price}/${tier.period}`)}
+                  className="w-full py-4 font-black uppercase tracking-widest text-lg transition-all skew-x-[-5deg] bg-zinc-800 text-white hover:bg-zinc-700"
+                >
                   Join Now
                 </button>
               )}
@@ -91,5 +101,14 @@ export const MembershipTiers = ({ title, subtitle, tiers = [] }: MembershipTiers
         </div>
       </div>
     </section>
+    <QuickInquiryModal
+      isOpen={Boolean(selectedTier)}
+      onClose={() => setSelectedTier(null)}
+      title="Join Membership"
+      contextInfo={selectedTier || undefined}
+      submitLabel="Confirm Membership"
+      blockType="MembershipTiers"
+    />
+    </>
   );
 };

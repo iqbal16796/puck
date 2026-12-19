@@ -77,6 +77,7 @@ export const salonConfig: Config<Props> = {
           getItemSummary: (item: ValueItem) => item.value || "Category",
         },
         currencySymbol: { type: "text" },
+        whatsappNumber: { type: "text" },
         services: {
           type: "array",
           arrayFields: {

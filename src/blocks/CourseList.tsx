@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { Reveal } from "../animations/Reveal";
 import { TiltCard } from "../animations/TiltCard";
+import { QuickInquiryModal } from "@/components/QuickInquiryModal";
 
 export interface CourseListProps {
   title: string;
@@ -24,6 +25,7 @@ export const CourseList = ({
   courses,
 }: CourseListProps) => {
   const [filter, setFilter] = useState("All");
+  const [selectedCourse, setSelectedCourse] = useState<string | null>(null);
 
   const categories = ["All", ...Array.from(new Set(courses.map((course) => {
     const title = course.title.toLowerCase();
@@ -41,6 +43,7 @@ export const CourseList = ({
   });
 
   return (
+    <>
     <section id="programs" className="relative overflow-hidden bg-slate-50 py-24 sm:py-32">
       {/* Decorative background */}
       <div className="pointer-events-none absolute -right-40 top-0 h-[450px] w-[450px] rounded-full bg-blue-100/70 blur-[110px]" />
@@ -134,12 +137,16 @@ export const CourseList = ({
                         {course.description}
                       </p>
                       <div className="mt-6 border-t border-slate-100 pt-5">
-                        <span className="group/link inline-flex items-center gap-3 text-sm font-bold text-blue-600">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedCourse(`${course.title} (${course.duration} · ${course.level})`)}
+                          className="group/link inline-flex items-center gap-3 text-sm font-bold text-blue-600"
+                        >
                           Explore program
                           <span className="grid h-8 w-8 place-items-center rounded-full bg-blue-50 transition-all group-hover:bg-blue-600 group-hover:text-white">
                             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                           </span>
-                        </span>
+                        </button>
                       </div>
                     </div>
                   </article>
@@ -150,5 +157,14 @@ export const CourseList = ({
         </motion.div>
       </div>
     </section>
+    <QuickInquiryModal
+      isOpen={Boolean(selectedCourse)}
+      onClose={() => setSelectedCourse(null)}
+      title="Enroll or Request Syllabus"
+      contextInfo={selectedCourse || undefined}
+      submitLabel="Request Syllabus"
+      blockType="CourseList"
+    />
+    </>
   );
 };

@@ -1,8 +1,11 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { CalendarHeart } from "lucide-react";
+import { toast } from "sonner";
 import { Auroras, KineticHeadline, RevealText, MagneticButton } from "./artisanPrimitives";
+import { submitSiteForm } from "@/lib/submitSiteForm";
+import { useSiteOrder } from "@/components/SiteOrderProvider";
 
 export type WellnessConsultationProps = {
   title: string;
@@ -11,8 +14,47 @@ export type WellnessConsultationProps = {
 };
 
 export const WellnessConsultation = ({ title, description, buttonText = "Book Consultation" }: WellnessConsultationProps) => {
+  const order = useSiteOrder();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [concern, setConcern] = useState("Digestive Health");
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      await submitSiteForm({
+        blockType: "WellnessConsultation",
+        name: name.trim(),
+        email: email.trim(),
+        payload: { concern },
+      });
+      const waUrl = order?.buildWhatsAppUrl(
+        `Wellness Consultation Request\nName: ${name.trim()}\nEmail: ${email.trim()}\nConcern: ${concern}`
+      );
+      toast.success("Consultation booked!", {
+        description: `We'll reach out to ${email || "you"} shortly.`,
+        ...(waUrl
+          ? {
+              action: {
+                label: "Send on WhatsApp",
+                onClick: () => window.open(waUrl, "_blank", "noopener,noreferrer"),
+              },
+            }
+          : {}),
+      });
+      setName("");
+      setEmail("");
+    } catch {
+      toast.error("Could not book consultation. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
-    <section className="py-24 bg-[#E2E8DE] w-full relative overflow-hidden">
+    <section id="consultation" className="py-24 bg-[#E2E8DE] w-full relative overflow-hidden">
       <Auroras intensity={30} />
       <div className="max-w-4xl mx-auto px-6 relative z-10">
         <motion.div
@@ -38,11 +80,14 @@ export const WellnessConsultation = ({ title, description, buttonText = "Book Co
 
           {/* Right Side: Form */}
           <div className="w-full md:w-1/2">
-            <form className="flex flex-col gap-6" onSubmit={(e) => e.preventDefault()}>
+            <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
               <div>
                 <label className="block text-sm font-medium text-[#756a5c] mb-2 pl-2">Full Name</label>
                 <input 
                   type="text" 
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                   className="w-full bg-[#F7F4F0] border-none rounded-full px-6 py-4 text-[#4A4238] focus:ring-2 focus:ring-[#849271] outline-none transition-all placeholder:text-[#a8a196]"
                   placeholder="Jane Doe"
                 />
@@ -52,6 +97,9 @@ export const WellnessConsultation = ({ title, description, buttonText = "Book Co
                 <label className="block text-sm font-medium text-[#756a5c] mb-2 pl-2">Email Address</label>
                 <input 
                   type="email" 
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   className="w-full bg-[#F7F4F0] border-none rounded-full px-6 py-4 text-[#4A4238] focus:ring-2 focus:ring-[#849271] outline-none transition-all placeholder:text-[#a8a196]"
                   placeholder="jane@example.com"
                 />
@@ -59,7 +107,11 @@ export const WellnessConsultation = ({ title, description, buttonText = "Book Co
 
               <div>
                 <label className="block text-sm font-medium text-[#756a5c] mb-2 pl-2">Primary Health Concern</label>
-                <select className="w-full bg-[#F7F4F0] border-none rounded-full px-6 py-4 text-[#4A4238] focus:ring-2 focus:ring-[#849271] outline-none transition-all appearance-none cursor-pointer">
+                <select
+                  value={concern}
+                  onChange={(e) => setConcern(e.target.value)}
+                  className="w-full bg-[#F7F4F0] border-none rounded-full px-6 py-4 text-[#4A4238] focus:ring-2 focus:ring-[#849271] outline-none transition-all appearance-none cursor-pointer"
+                >
                   <option>Digestive Health</option>
                   <option>Stress & Anxiety</option>
                   <option>Skin Conditions</option>
@@ -69,8 +121,8 @@ export const WellnessConsultation = ({ title, description, buttonText = "Book Co
               </div>
 
               <div className="mt-4 flex justify-start">
-                <MagneticButton className="w-full !bg-[#D37B63] !text-white !shadow-none hover:!bg-[#b86751]">
-                  {buttonText}
+                <MagneticButton type="submit" className="w-full !bg-[#D37B63] !text-white !shadow-none hover:!bg-[#b86751]">
+                  {submitting ? "Booking..." : buttonText}
                 </MagneticButton>
               </div>
             </form>

@@ -3,6 +3,7 @@
 import React from "react";
 import { MagicLayer } from "@/magic/MagicLayer";
 import { MagicTheme, MagicIntensity } from "@/magic/types";
+import { SiteOrderProvider } from "@/components/SiteOrderProvider";
 
 const THEME_MAP: Record<string, MagicTheme> = {
   realestate: "luxury",
@@ -22,6 +23,7 @@ const THEME_MAP: Record<string, MagicTheme> = {
   ayurvedic: "hotel",
   craft: "interior",
   wellness: "hotel",
+  tech: "ai",
 };
 
 const INTENSITY_MAP: Record<string, MagicIntensity> = {
@@ -42,29 +44,36 @@ const INTENSITY_MAP: Record<string, MagicIntensity> = {
   photography: "immersive",
   portfolio: "immersive",
   aiagency: "immersive",
+  tech: "elegant",
 };
 
 export function MagicSiteRenderer({
   templateId,
   children,
   overrideSettings,
+  puckData,
+  disableFloatingCart = false,
 }: {
   templateId: string;
   children: React.ReactNode;
   overrideSettings?: any;
+  puckData?: any;
+  disableFloatingCart?: boolean;
 }) {
   const theme = THEME_MAP[templateId] || "minimal";
   const intensity = INTENSITY_MAP[templateId] || "minimal";
 
   return (
-    <MagicLayer
-      theme={theme}
-      settings={{
-        intensity,
-        ...overrideSettings,
-      }}
-    >
-      {children}
-    </MagicLayer>
+    <SiteOrderProvider puckData={puckData} disableFloatingCart={disableFloatingCart}>
+      <MagicLayer
+        theme={theme}
+        settings={{
+          intensity,
+          ...overrideSettings,
+        }}
+      >
+        {children}
+      </MagicLayer>
+    </SiteOrderProvider>
   );
 }

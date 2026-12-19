@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
-import { ArrowRight, Sparkles, Layers, Wand2, Rocket, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Sparkles, Layers, Wand2, Rocket, X, LogOut, LayoutGrid } from "lucide-react";
+import { createClient } from "@/utils/supabase/client";
+import { AuthModal } from "@/components/AuthModal";
+import { rememberLocalSite, getLocalSiteIds } from "@/lib/mySitesStorage";
+import { toast as sonnerToast } from "sonner";
 
 type Template = {
   id: string;
@@ -512,6 +517,31 @@ export default function HomePage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [hasLocalSites, setHasLocalSites] = useState(false);
+
+  useEffect(() => {
+    setHasLocalSites(getLocalSiteIds().length > 0);
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data }) => {
+      setUserEmail(data.user?.email ?? null);
+    });
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUserEmail(session?.user?.email ?? null);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const handleSignOut = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    setUserEmail(null);
+    sonnerToast.success("Signed out");
+  };
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
     const x = (e.clientX / window.innerWidth - 0.5) * 24;
@@ -531,6 +561,7 @@ export default function HomePage() {
     setTimeout(() => {
       if (selectedTemplate) {
         const siteId = `site-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+        rememberLocalSite(siteId);
         window.location.href = `/editor/${siteId}?template=${selectedTemplate.id}&siteName=${encodeURIComponent(name)}`;
       }
     }, 1000);
@@ -598,9 +629,39 @@ export default function HomePage() {
           <a href="#features" className="transition-colors hover:text-foreground">Features</a>
           <a href="#pricing" className="transition-colors hover:text-foreground">Pricing</a>
         </nav>
-        <button className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium transition-colors hover:bg-white/10">
-          Sign in
-        </button>
+        <div className="flex items-center gap-3">
+          {(userEmail || hasLocalSites) && (
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium transition-colors hover:bg-white/10"
+            >
+              <LayoutGrid className="h-4 w-4 text-primary" />
+              My Sites
+            </Link>
+          )}
+          {userEmail ? (
+            <button
+              type="button"
+              onClick={handleSignOut}
+              title={`Signed in as ${userEmail}`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium transition-colors hover:bg-white/10"
+            >
+              <LogOut className="h-4 w-4" />
+              Sign out
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode("signin");
+                setAuthOpen(true);
+              }}
+              className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium transition-colors hover:bg-white/10"
+            >
+              Sign in
+            </button>
+          )}
+        </div>
       </header>
 
       <main className="relative z-10">
@@ -693,10 +754,26 @@ export default function HomePage() {
               No credit card required to build and preview your site.
             </p>
           </Reveal>
-          <Reveal delay={150} className="mt-10">
-            <button className="rounded-full bg-primary px-8 py-4 font-medium text-primary-foreground shadow-glow transition-transform hover:scale-[1.03]">
+          <Reveal delay={150} className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+            <a
+              href="#templates"
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-8 py-4 font-medium text-primary-foreground shadow-glow transition-transform hover:scale-[1.03]"
+            >
               Get started for free
-            </button>
+              <ArrowRight className="h-4 w-4" />
+            </a>
+            {!userEmail && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode("signup");
+                  setAuthOpen(true);
+                }}
+                className="rounded-full border border-white/10 bg-white/5 px-8 py-4 font-medium transition-colors hover:bg-white/10"
+              >
+                Create free account
+              </button>
+            )}
           </Reveal>
         </section>
       </main>
@@ -713,11 +790,18 @@ export default function HomePage() {
             © {new Date().getFullYear()} Puck Platform. All rights reserved.
           </p>
           <div className="flex gap-6 text-sm text-muted-foreground">
-            <a href="#" className="hover:text-foreground">Privacy</a>
-            <a href="#" className="hover:text-foreground">Terms</a>
+            <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
+            <Link href="/terms" className="hover:text-foreground">Terms</Link>
           </div>
         </div>
       </footer>
+
+      <AuthModal
+        isOpen={authOpen}
+        onClose={() => setAuthOpen(false)}
+        initialMode={authMode}
+        redirectTo="/dashboard"
+      />
 
       <SiteNameModal
         open={modalOpen}

@@ -1,6 +1,9 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
+import { submitSiteForm } from "@/lib/submitSiteForm";
+import { useSiteOrder } from "@/components/SiteOrderProvider";
 
 export type ConsultationFormProps = {
   title: string;
@@ -18,8 +21,53 @@ export const ConsultationForm = ({
   buttonText = "Request Consultation",
   privacyNote,
 }: ConsultationFormProps) => {
+  const order = useSiteOrder();
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [details, setDetails] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      const fullName = `${firstName} ${lastName}`.trim();
+      await submitSiteForm({
+        blockType: "ConsultationForm",
+        name: fullName,
+        email,
+        payload: { phone, details },
+      });
+      const waUrl = order?.buildWhatsAppUrl(
+        `Consultation Request from ${fullName || "Client"}\nEmail: ${email}\nPhone: ${phone}\nDetails: ${details}`
+      );
+      toast.success("Consultation requested", {
+        description: `Thank you${fullName ? ` ${fullName}` : ""}. Our team will contact you shortly.`,
+        ...(waUrl
+          ? {
+              action: {
+                label: "Send on WhatsApp",
+                onClick: () => window.open(waUrl, "_blank", "noopener,noreferrer"),
+              },
+            }
+          : {}),
+      });
+      setFirstName("");
+      setLastName("");
+      setEmail("");
+      setPhone("");
+      setDetails("");
+    } catch {
+      toast.error("Submission failed. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
-    <section className="py-24 bg-[#f5f1e8] grain w-full">
+    <section id="contact" className="py-24 bg-[#f5f1e8] grain w-full">
       <div className="max-w-5xl mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -39,12 +87,15 @@ export const ConsultationForm = ({
 
           {/* Form */}
           <div className="w-full md:w-7/12 p-12 md:p-16 relative z-10">
-            <form className="flex flex-col gap-6" onSubmit={(e) => e.preventDefault()}>
+            <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="flex flex-col gap-2">
                   <label className="text-xs uppercase tracking-widest font-semibold text-slate-400">First Name</label>
                   <input
                     type="text"
+                    required
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
                     className="bg-[#131a2c] border border-[#b89a5e]/25 text-white px-4 py-3 focus:outline-none focus:border-[#b89a5e] transition-colors duration-500 font-serif"
                     placeholder="Jane"
                   />
@@ -53,6 +104,8 @@ export const ConsultationForm = ({
                   <label className="text-xs uppercase tracking-widest font-semibold text-slate-400">Last Name</label>
                   <input
                     type="text"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
                     className="bg-[#131a2c] border border-[#b89a5e]/25 text-white px-4 py-3 focus:outline-none focus:border-[#b89a5e] transition-colors duration-500 font-serif"
                     placeholder="Doe"
                   />
@@ -64,6 +117,9 @@ export const ConsultationForm = ({
                   <label className="text-xs uppercase tracking-widest font-semibold text-slate-400">Email Address</label>
                   <input
                     type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     className="bg-[#131a2c] border border-[#b89a5e]/25 text-white px-4 py-3 focus:outline-none focus:border-[#b89a5e] transition-colors duration-500 font-serif"
                     placeholder="jane@example.com"
                   />
@@ -72,6 +128,8 @@ export const ConsultationForm = ({
                   <label className="text-xs uppercase tracking-widest font-semibold text-slate-400">Phone Number</label>
                   <input
                     type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
                     className="bg-[#131a2c] border border-[#b89a5e]/25 text-white px-4 py-3 focus:outline-none focus:border-[#b89a5e] transition-colors duration-500 font-serif"
                     placeholder="(555) 123-4567"
                   />
@@ -82,19 +140,23 @@ export const ConsultationForm = ({
                 <label className="text-xs uppercase tracking-widest font-semibold text-slate-400">Case Details</label>
                 <textarea
                   rows={4}
+                  value={details}
+                  onChange={(e) => setDetails(e.target.value)}
                   className="bg-[#131a2c] border border-[#b89a5e]/25 text-white px-4 py-3 focus:outline-none focus:border-[#b89a5e] transition-colors duration-500 font-serif resize-none"
                   placeholder="Briefly describe your legal matter..."
                 />
               </div>
 
               <motion.button
+                type="submit"
+                disabled={submitting}
                 whileHover={{
                   backgroundColor: "#c9b47e",
                   transition: { duration: 0.5, ease: EASE },
                 }}
-                className="bg-[#b89a5e] text-[#0b101c] font-bold uppercase tracking-widest py-4 mt-4"
+                className="bg-[#b89a5e] text-[#0b101c] font-bold uppercase tracking-widest py-4 mt-4 disabled:opacity-60"
               >
-                {buttonText}
+                {submitting ? "Sending..." : buttonText}
               </motion.button>
 
               {privacyNote && (

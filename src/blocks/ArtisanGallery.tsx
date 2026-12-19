@@ -46,7 +46,7 @@ const GalleryCard = ({ item, index }: { item: { title: string; imageUrl: string 
 
 export const ArtisanGallery = ({ title, items = [] }: ArtisanGalleryProps) => {
   return (
-    <section className="relative py-24 bg-[#EFE8D8] w-full border-b border-[#D8C9AE]">
+    <section id="gallery" className="relative py-24 bg-[#EFE8D8] w-full border-b border-[#D8C9AE]">
       <div className="max-w-[1400px] mx-auto px-6 text-center">
         <p className="eyebrow text-[#A6482E] mb-4">Fresh From the Kiln</p>
         <h2 className="font-display text-4xl md:text-5xl font-medium text-[#3E2B1E] mb-16 relative inline-block">

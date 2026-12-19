@@ -4,6 +4,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { Auroras, MagneticButton, RevealText } from "./artisanPrimitives";
+import { QuickInquiryModal } from "@/components/QuickInquiryModal";
 
 export type ReservationCTAProps = {
   headline: string;
@@ -16,6 +17,7 @@ export const ReservationCTA = ({ headline, subheadline, buttonText, backgroundIm
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const [mounted, setMounted] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
 
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -28,6 +30,7 @@ export const ReservationCTA = ({ headline, subheadline, buttonText, backgroundIm
   }, []);
 
   return (
+    <>
     <section ref={ref} className="grain relative w-full py-40 overflow-hidden bg-[#150508]">
       <motion.div
         className="absolute inset-0 opacity-30"
@@ -64,12 +67,21 @@ export const ReservationCTA = ({ headline, subheadline, buttonText, backgroundIm
         </RevealText>
 
         <RevealText delay={0.3}>
-          <MagneticButton>
+          <MagneticButton type="button" onClick={() => setModalOpen(true)}>
             {buttonText}
             <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
           </MagneticButton>
         </RevealText>
       </div>
     </section>
+    <QuickInquiryModal
+      isOpen={modalOpen}
+      onClose={() => setModalOpen(false)}
+      title={buttonText || "Reserve a Table"}
+      subtitle="Share your preferred date, party size, and seating preference."
+      submitLabel="Request Reservation"
+      blockType="ReservationCTA"
+    />
+    </>
   );
 };

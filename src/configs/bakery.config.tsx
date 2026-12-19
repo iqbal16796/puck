@@ -61,6 +61,7 @@ export const bakeryConfig: Config<Props> = {
           getItemSummary: (item: ValueItem) => item.value || "Category"
         },
         currencySymbol: { type: "text" },
+        whatsappNumber: { type: "text" },
         products: {
           type: "array",
           arrayFields: {

@@ -1,7 +1,9 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { toast } from "sonner";
 import { Auroras, MagneticButton, RevealText } from "./artisanPrimitives";
+import { submitSiteForm } from "@/lib/submitSiteForm";
 
 export type NewsletterVIPProps = {
   title: string;
@@ -11,6 +13,24 @@ export type NewsletterVIPProps = {
 };
 
 export const NewsletterVIP = ({ title, subtitle, placeholderText, buttonText = "Join" }: NewsletterVIPProps) => {
+  const [email, setEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setSubmitting(true);
+    try {
+      await submitSiteForm({ blockType: "NewsletterVIP", email: email.trim() });
+      toast.success("Welcome to the VIP list!", { description: `${email.trim()} has been added.` });
+      setEmail("");
+    } catch {
+      toast.error("Could not subscribe. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <section className="grain relative py-24 bg-[#0e0407] w-full border-t border-[#3a0f1c] overflow-hidden">
       <Auroras intensity={12} />
@@ -31,16 +51,18 @@ export const NewsletterVIP = ({ title, subtitle, placeholderText, buttonText = "
 
               <form
                 className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-xl mx-auto"
-                onSubmit={(e) => e.preventDefault()}
+                onSubmit={handleSubmit}
               >
                 <input
                   type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   placeholder={placeholderText}
                   className="w-full rounded-full bg-[#0e0407] border border-[#5c1d2e] text-[#f3e6d3] px-6 py-4 focus:outline-none focus:border-amber-500/70 transition-colors font-display placeholder:text-[#7a5a55]"
                   required
                 />
-                <MagneticButton className="w-full sm:w-auto whitespace-nowrap">
-                  {buttonText} <ArrowRight size={18} />
+                <MagneticButton type="submit" className="w-full sm:w-auto whitespace-nowrap">
+                  {submitting ? "Joining..." : buttonText} <ArrowRight size={18} />
                 </MagneticButton>
               </form>
             </div>

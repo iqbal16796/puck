@@ -87,6 +87,8 @@ export function MirrorSheenButton({
   variant = "solid",
   size = "md",
   className = "",
+  onClick,
+  type,
 }: {
   children: React.ReactNode;
   as?: "button" | "a";
@@ -94,6 +96,8 @@ export function MirrorSheenButton({
   variant?: "solid" | "ghost";
   size?: "md" | "sm";
   className?: string;
+  onClick?: () => void;
+  type?: "button" | "submit";
 }) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const Comp: any = as === "a" ? motion.a : motion.button;
@@ -107,6 +111,8 @@ export function MirrorSheenButton({
   return (
     <Comp
       href={href}
+      type={as === "button" ? type ?? "button" : undefined}
+      onClick={onClick}
       whileHover={{ y: -3, scale: 1.02 }}
       whileTap={{ scale: 0.96 }}
       transition={{ type: "spring", stiffness: 260, damping: 20 }}

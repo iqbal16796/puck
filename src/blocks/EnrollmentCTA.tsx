@@ -1,11 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Reveal } from "../animations/Reveal";
 import { FloatingOrbs } from "../animations/FloatingOrbs";
 import { Sparkles } from "../animations/Sparkles";
 import { MagneticElement } from "../animations/MagneticElement";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { QuickInquiryModal } from "@/components/QuickInquiryModal";
 
 export interface EnrollmentCTAProps {
   title: string;
@@ -15,7 +16,10 @@ export interface EnrollmentCTAProps {
 }
 
 export const EnrollmentCTA = ({ title, description, ctaText, benefits }: EnrollmentCTAProps) => {
+  const [modalOpen, setModalOpen] = useState(false);
+
   return (
+    <>
     <section className="relative overflow-hidden bg-slate-950 py-32 text-white">
       {/* Dynamic Backgrounds */}
       <div className="absolute inset-0 bg-gradient-to-br from-blue-900/40 via-slate-950 to-indigo-900/40" />
@@ -59,7 +63,7 @@ export const EnrollmentCTA = ({ title, description, ctaText, benefits }: Enrollm
 
         <Reveal delay={0.3}>
           <div className="mt-12">
-            <MagneticElement as="a" href="#enroll" intensity={0.2}>
+            <MagneticElement as="button" type="button" onClick={() => setModalOpen(true)} intensity={0.2}>
               <div className="group inline-flex items-center justify-center gap-3 rounded-full bg-white px-8 py-5 text-lg font-bold text-slate-950 shadow-[0_0_40px_rgba(255,255,255,0.3)] transition-all hover:scale-105 hover:bg-blue-50 hover:shadow-[0_0_60px_rgba(255,255,255,0.5)]">
                 {ctaText}
                 <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
@@ -69,5 +73,14 @@ export const EnrollmentCTA = ({ title, description, ctaText, benefits }: Enrollm
         </Reveal>
       </div>
     </section>
+    <QuickInquiryModal
+      isOpen={modalOpen}
+      onClose={() => setModalOpen(false)}
+      title={ctaText || "Enroll Today"}
+      subtitle="Submit your details to reserve your spot."
+      submitLabel="Complete Enrollment"
+      blockType="EnrollmentCTA"
+    />
+    </>
   );
 };

@@ -7,22 +7,31 @@ export default async function EditorPage({
   searchParams,
 }: {
   params: Promise<{ siteId: string }>;
-  searchParams: Promise<{ template?: string }>;
+  searchParams: Promise<{ template?: string; siteName?: string }>;
 }) {
   const { siteId } = await params;
-  const { template } = await searchParams;
+  const { template, siteName } = await searchParams;
 
   const supabase = await createClient();
 
-  const { data: site } = await supabase
+  let site: any = null;
+  const { data: siteWithPaid, error: siteErr } = await supabase
     .from("sites")
-    .select("puck_data, template_id")
+    .select("puck_data, template_id, is_published, is_paid")
     .eq("site_name", siteId)
-    .single();
+    .maybeSingle();
 
-  // Use the template chosen on the home page gallery (passed via ?template=
-  // since the site row isn't created until the user publishes). Once a row
-  // exists, its own template_id takes over.
+  if (siteErr) {
+    const { data: siteBasic } = await supabase
+      .from("sites")
+      .select("puck_data, template_id, is_published")
+      .eq("site_name", siteId)
+      .maybeSingle();
+    site = siteBasic;
+  } else {
+    site = siteWithPaid;
+  }
+
   const templateId = site?.template_id ?? template ?? "salon";
   const initialData = site?.puck_data ?? templateData[templateId] ?? templateData.salon;
 
@@ -31,6 +40,9 @@ export default async function EditorPage({
       siteId={siteId}
       templateId={templateId}
       initialData={initialData}
+      initialSiteTitle={siteName}
+      initialIsPublished={Boolean(site?.is_published)}
+      initialIsPaid={Boolean(site?.is_paid)}
     />
   );
 }

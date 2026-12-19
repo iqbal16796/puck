@@ -1,9 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Reveal } from "../animations/Reveal";
 import { Stagger, StaggerItem } from "../animations/Stagger";
 import { Clock, MapPin, Users } from "lucide-react";
+import { QuickInquiryModal } from "@/components/QuickInquiryModal";
 
 export interface ClassScheduleProps {
   title: string;
@@ -18,7 +19,10 @@ export interface ClassScheduleProps {
 }
 
 export const ClassSchedule = ({ title, subtitle, classes }: ClassScheduleProps) => {
+  const [selectedClass, setSelectedClass] = useState<string | null>(null);
+
   return (
+    <>
     <section className="bg-white py-24 sm:py-32">
       <div className="mx-auto max-w-4xl px-6">
         <Reveal className="mb-12">
@@ -56,7 +60,11 @@ export const ClassSchedule = ({ title, subtitle, classes }: ClassScheduleProps) 
                         </div>
                       </div>
                       
-                      <button className="shrink-0 rounded-full bg-slate-950 px-5 py-2 text-xs font-semibold text-white transition-transform hover:scale-105">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedClass(`${cls.name} — ${cls.time} with ${cls.instructor}`)}
+                        className="shrink-0 rounded-full bg-slate-950 px-5 py-2 text-xs font-semibold text-white transition-transform hover:scale-105"
+                      >
                         Reserve a seat
                       </button>
                     </div>
@@ -68,5 +76,14 @@ export const ClassSchedule = ({ title, subtitle, classes }: ClassScheduleProps) 
         </Stagger>
       </div>
     </section>
+    <QuickInquiryModal
+      isOpen={Boolean(selectedClass)}
+      onClose={() => setSelectedClass(null)}
+      title="Reserve Your Seat"
+      contextInfo={selectedClass || undefined}
+      submitLabel="Confirm Reservation"
+      blockType="ClassSchedule"
+    />
+    </>
   );
 };

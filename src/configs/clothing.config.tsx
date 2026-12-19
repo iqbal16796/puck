@@ -49,6 +49,7 @@ export const clothingConfig: Config<Props> = {
     FeaturedApparel: {
       fields: {
         title: { type: "text" },
+        whatsappNumber: { type: "text" },
         products: {
           type: "array",
           arrayFields: {
@@ -97,7 +98,7 @@ export const clothingConfig: Config<Props> = {
         images: {
           type: "array",
           arrayFields: {
-            url: { type: "text" },
+            url: { type: "custom", render: ImageUploadField },
             alt: { type: "text" }
           },
           getItemSummary: (item) => item.alt || "Image"

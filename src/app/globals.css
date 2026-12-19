@@ -368,3 +368,50 @@
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
 }
+
+/* Responsive Puck editor shell: preserves Puck's native DOM tree while sizing
+   _PuckLayout-inner_ to the exact remaining viewport height so _PuckCanvas_
+   always has non-zero width & height (preventing NaN / Infinity zoom math). */
+.puck-native-shell [class*="_PuckLayout-inner_"] {
+  height: calc(100dvh - 42px) !important;
+  min-height: 360px !important;
+}
+
+@media (max-width: 767px) {
+  /* Keep the middle editor column >= 260px so Puck's ResizeObserver never sees frameWidth=0 */
+  .puck-native-shell [class*="_PuckLayout-inner_"],
+  .puck-native-shell [class*="_PuckLayout--leftSideBarVisible_"] [class*="_PuckLayout-inner_"],
+  .puck-native-shell [class*="_PuckLayout--rightSideBarVisible_"] [class*="_PuckLayout-inner_"],
+  .puck-native-shell [class*="_PuckLayout--leftSideBarVisible_"][class*="_PuckLayout--rightSideBarVisible_"] [class*="_PuckLayout-inner_"] {
+    height: calc(100dvh - 88px) !important;
+    grid-template-columns: 0 minmax(260px, 1fr) 0 !important;
+  }
+  /* Overlay whichever sidebar is open across row 2 at full mobile width */
+  .puck-native-shell [class*="_Sidebar--left_"] {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    height: 100% !important;
+    z-index: 30 !important;
+  }
+  .puck-native-shell [class*="_Sidebar--right_"] {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    height: 100% !important;
+    z-index: 31 !important;
+  }
+  .puck-native-shell [class*="_Sidebar-resizeHandle_"] {
+    display: none !important;
+  }
+  .puck-native-shell [class*="_PuckCanvas_"] {
+    padding: 8px !important;
+  }
+  .puck-native-shell [class*="_PuckCanvas-inner_"],
+  .puck-native-shell [class*="_PuckCanvas-root_"] {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+}

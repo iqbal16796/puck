@@ -1,8 +1,9 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Leaf, Droplets, Flower2, Sparkles } from "lucide-react";
 import { useSpotlight, Spotlight, RevealText } from "./artisanPrimitives";
+import { QuickInquiryModal } from "@/components/QuickInquiryModal";
 
 export type RemedyGridProps = {
   title: string;
@@ -21,7 +22,10 @@ const IconMap: Record<string, React.ReactNode> = {
 };
 
 export const RemedyGrid = ({ title, treatments = [] }: RemedyGridProps) => {
+  const [selectedTreatment, setSelectedTreatment] = useState<string | null>(null);
+
   return (
+    <>
     <section className="py-24 bg-[#F7F4F0] w-full">
       <div className="max-w-6xl mx-auto px-6">
         <RevealText className="text-center mb-16">
@@ -31,15 +35,37 @@ export const RemedyGrid = ({ title, treatments = [] }: RemedyGridProps) => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {treatments.map((treatment, index) => (
-            <RemedyCard key={index} treatment={treatment} index={index} />
+            <RemedyCard
+              key={index}
+              treatment={treatment}
+              index={index}
+              onBook={() => setSelectedTreatment(treatment.title)}
+            />
           ))}
         </div>
       </div>
     </section>
+    <QuickInquiryModal
+      isOpen={Boolean(selectedTreatment)}
+      onClose={() => setSelectedTreatment(null)}
+      title="Book Holistic Therapy"
+      contextInfo={selectedTreatment || undefined}
+      submitLabel="Request Appointment"
+      blockType="RemedyGrid"
+    />
+    </>
   );
 };
 
-const RemedyCard = ({ treatment, index }: { treatment: any; index: number }) => {
+const RemedyCard = ({
+  treatment,
+  index,
+  onBook,
+}: {
+  treatment: any;
+  index: number;
+  onBook: () => void;
+}) => {
   const { onMouseMove, background } = useSpotlight(300, 0.1);
 
   return (
@@ -56,9 +82,16 @@ const RemedyCard = ({ treatment, index }: { treatment: any; index: number }) => 
         {IconMap[treatment.icon] || <Leaf size={32} className="text-[#849271]" />}
       </div>
       <h3 className="relative z-10 text-2xl font-serif text-[#4A4238] mb-4">{treatment.title}</h3>
-      <p className="relative z-10 text-[#756a5c] leading-relaxed">
+      <p className="relative z-10 text-[#756a5c] leading-relaxed mb-6">
         {treatment.description}
       </p>
+      <button
+        type="button"
+        onClick={onBook}
+        className="relative z-10 text-xs font-bold uppercase tracking-widest text-[#849271] hover:text-[#4A4238] transition-colors"
+      >
+        Book Therapy →
+      </button>
     </motion.div>
   );
 };
