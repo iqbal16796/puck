@@ -7,6 +7,7 @@ export const RESERVED_SLUGS = new Set([
   "signup",
   "reset-password",
   "preview",
+  "template-preview",
   "privacy",
   "terms",
   "favicon.ico",
